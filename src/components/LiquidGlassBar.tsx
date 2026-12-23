@@ -305,11 +305,13 @@ export function LiquidGlassBar<T extends string>({
     }
   };
 
+  const labelsKey = items.map((item) => item.label).join('|');
+
   useLayoutEffect(() => {
     if (!physRef.current.isHovering) {
       syncToItem(activeIndex, !physRef.current.initialized && activeIndex >= 0);
     }
-  }, [activeIndex, items.length]);
+  }, [activeIndex, labelsKey]);
 
   useEffect(() => {
     const onResize = () => {

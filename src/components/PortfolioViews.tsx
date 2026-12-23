@@ -1,99 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Mail, X } from 'lucide-react';
 import grailShieldUrl from '../assets/grail-shield.svg';
+import { COPY, type Lang, type ProjectTranslation } from '../utils/i18n';
 import { LiquidGlassButton } from './LiquidGlassButton';
 
 export type PortfolioSection = 'projects' | 'stack' | 'achievements' | 'contact';
-
-interface ProjectItem {
-  id: string;
-  title: string;
-  year: string;
-  domain: string;
-  summary: string;
-  details: string;
-  stack: string;
-  visual: 'shield' | 'neuro' | 'monolith';
-}
-
-const PROJECTS: ProjectItem[] = [
-  {
-    id: 'grail-os',
-    title: 'Grail OS',
-    year: '2026',
-    domain: 'Безопасность и архитектура',
-    summary: 'Минималистичная контрразведывательная среда с локальным шифрованием и строгой изоляцией сессий.',
-    details:
-      'Проект построен вокруг идеи нулевого визуального шума: быстрый доступ к защищённым рабочим пространствам, журналу событий и аппаратной верификации. Интерфейс полностью монохромный, рассчитан на длительную фокусированную работу без отвлекающих акцентов.',
-    stack: 'TypeScript · Rust · React · WebCrypto',
-    visual: 'shield',
-  },
-  {
-    id: 'psycholog',
-    title: 'ПСИХОЛОГ',
-    year: '2025',
-    domain: 'Граф сознания и заметки',
-    summary: 'Интерактивный граф связей для анализа мыслей, паттернов поведения и личной рефлексии.',
-    details:
-      'Вдохновлён представлением графов знаний в Obsidian. Узлы отражают повторяющиеся темы и состояния, а рёбра визуализируют смысловые переходы и частоту взаимосвязей. Включает быстрый поиск, фильтрацию по периодам и локальное хранение данных.',
-    stack: 'TypeScript · Canvas 2D · Framer Motion · Local-First',
-    visual: 'neuro',
-  },
-  {
-    id: 'sand-engine',
-    title: 'Digital Sand Engine',
-    year: '2026',
-    domain: 'Интерактивная графика',
-    summary: 'Движок морфинга тысяч микро-частиц через векторное сэмплирование SVG и текстовых масок.',
-    details:
-      'Единый пул из 5 600 квадратных пикселей с независимым от частоты экрана расчётом физики (deltaTime), curl-турбулентностью, пружинным притяжением и батчингом отрисовки по цветовым группам для стабильных 60–144 Гц на Retina/4K дисплеях.',
-    stack: 'HTML5 Canvas · TypeScript · Offscreen Sampling',
-    visual: 'monolith',
-  },
-];
-
-const STACK_GROUPS = [
-  {
-    title: 'Интерфейс и графика',
-    items: 'React 19 · TypeScript · HTML5 Canvas 2D · WebGL · Framer Motion · Tailwind CSS',
-  },
-  {
-    title: 'Бэкенд и системы',
-    items: 'Node.js · Express · Rust · Python · REST / WebSocket · SQLite / PostgreSQL',
-  },
-  {
-    title: 'Архитектура и оптимизация',
-    items: 'Рендер под 60–144 Гц · DevicePixelRatio · Профилирование памяти · Local-First',
-  },
-  {
-    title: 'Безопасность и инфраструктура',
-    items: 'WebCrypto API · Docker · Linux · CI/CD · Аудит зависимостей',
-  },
-];
-
-const ACHIEVEMENTS = [
-  {
-    year: '2026',
-    title: 'Релиз архитектуры Grail OS v1',
-    context: 'Локальная рабочая среда · Полная изоляция клиентского хранилища',
-  },
-  {
-    year: '2025',
-    title: 'Запуск прототипа ПСИХОЛОГ',
-    context: 'Интерактивный нейрограф · Более 140 тестовых графов рефлексии',
-  },
-  {
-    year: '2025',
-    title: 'Победа в закрытом хакатоне системной визуализации',
-    context: 'Номинация «Производительность и визуальная строгость»',
-  },
-  {
-    year: '2024',
-    title: 'Серия публикаций о физике частиц в вебе',
-    context: 'Разбор offscreen-сэмплирования, curl-шума и батчинга в Canvas 2D',
-  },
-];
 
 function NeuroMiniSvg() {
   const coreNodes: Array<[number, number, number, boolean?]> = [
@@ -148,11 +60,21 @@ const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 interface PortfolioViewsProps {
   section: PortfolioSection;
+  lang: Lang;
 }
 
-export function PortfolioViews({ section }: PortfolioViewsProps) {
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<'email' | 'telegram' | 'github' | null>(null);
+
+  const t = COPY[lang];
+  const selectedProject: ProjectTranslation | null = selectedProjectId
+    ? t.projects.items.find((p) => p.id === selectedProjectId) ?? null
+    : null;
+
+  useEffect(() => {
+    setSelectedProjectId(null);
+  }, [section]);
 
   const email = 'azimovroon@gmail.com';
   const telegramHandle = '@newzelland';
@@ -182,11 +104,11 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
     >
       <AnimatePresence mode="wait">
         <motion.main
-          key={section}
+          key={`${section}-${lang}`}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.32, ease: EASE_OUT }}
+          transition={{ duration: 0.28, ease: EASE_OUT }}
           className="w-full flex-1"
         >
           {section === 'projects' && (
@@ -194,25 +116,25 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.38, ease: EASE_OUT }}
+                transition={{ duration: 0.36, ease: EASE_OUT }}
               >
                 <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
-                  Проекты
+                  {t.projects.title}
                 </h1>
                 <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
-                  Избранные разработки в области защищённых интерфейсов, визуализации графов и процедурной графики.
+                  {t.projects.subtitle}
                 </p>
               </motion.div>
 
               <div className="mt-12 grid w-full gap-6 md:grid-cols-3">
-                {PROJECTS.map((project, idx) => (
+                {t.projects.items.map((project, idx) => (
                   <motion.button
                     key={project.id}
                     type="button"
                     initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.44, delay: 0.06 + idx * 0.07, ease: EASE_OUT }}
-                    onClick={() => setSelectedProject(project)}
+                    transition={{ duration: 0.42, delay: 0.05 + idx * 0.06, ease: EASE_OUT }}
+                    onClick={() => setSelectedProjectId(project.id)}
                     className="group flex flex-col justify-between rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]/85 p-6 text-left backdrop-blur-sm transition-all duration-200 hover:border-[#4b4b59] hover:bg-[#0f0f14] cursor-pointer"
                   >
                     <div>
@@ -263,23 +185,23 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.38, ease: EASE_OUT }}
+                transition={{ duration: 0.36, ease: EASE_OUT }}
               >
                 <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
-                  Стек технологий
+                  {t.stack.title}
                 </h1>
                 <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
-                  Инструменты, с которыми я выстраиваю быстрые, чистые и предсказуемые интерфейсы и системы.
+                  {t.stack.subtitle}
                 </p>
               </motion.div>
 
               <div className="mt-12 w-full divide-y divide-[#1b1b22] border-y border-[#1b1b22]">
-                {STACK_GROUPS.map((group, idx) => (
+                {t.stack.groups.map((group, idx) => (
                   <motion.div
                     key={group.title}
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.05 + idx * 0.06, ease: EASE_OUT }}
+                    transition={{ duration: 0.38, delay: 0.04 + idx * 0.05, ease: EASE_OUT }}
                     className="grid gap-3 py-7 md:grid-cols-[320px_1fr] md:items-baseline"
                   >
                     <h2 className="font-display text-xs font-semibold text-white">{group.title}</h2>
@@ -297,23 +219,23 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.38, ease: EASE_OUT }}
+                transition={{ duration: 0.36, ease: EASE_OUT }}
               >
                 <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
-                  Достижения
+                  {t.achievements.title}
                 </h1>
                 <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
-                  Ключевые этапы, релизы и исследования последних лет.
+                  {t.achievements.subtitle}
                 </p>
               </motion.div>
 
               <div className="mt-12 w-full divide-y divide-[#1b1b22] border-y border-[#1b1b22]">
-                {ACHIEVEMENTS.map((item, idx) => (
+                {t.achievements.items.map((item, idx) => (
                   <motion.div
                     key={`${item.year}-${item.title}`}
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.05 + idx * 0.06, ease: EASE_OUT }}
+                    transition={{ duration: 0.38, delay: 0.04 + idx * 0.05, ease: EASE_OUT }}
                     className="grid gap-2 py-7 md:grid-cols-[120px_1fr] md:items-baseline"
                   >
                     <span className="font-display text-xs font-semibold tabular-nums text-[#8e8e9a]">
@@ -334,20 +256,37 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: EASE_OUT }}
+                transition={{ duration: 0.38, ease: EASE_OUT }}
               >
                 <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
-                  Хлистунов Артём
+                  {t.contact.title}
                 </h1>
-                <p className="mt-2 font-display text-xs font-medium tracking-[0.14em] text-[#b2b2be] uppercase">
-                  R&amp;D Engineer
-                </p>
-                <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
-                  Открыт к обсуждению любых вопросов и задач, продуктовых прототипов и готовых систем.
+                <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
+                  {t.contact.bio}
                 </p>
               </motion.div>
 
               <div className="mt-12 w-full divide-y divide-[#1b1b22] border-y border-[#1b1b22]">
+                {[
+                  { label: t.contact.nameLabel, value: t.contact.name },
+                  { label: t.contact.roleLabel, value: t.contact.role },
+                ].map((info, idx) => (
+                  <motion.div
+                    key={info.label}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.38, delay: 0.04 + idx * 0.05, ease: EASE_OUT }}
+                    className="py-7 md:grid md:grid-cols-[160px_1fr] md:items-baseline md:gap-4"
+                  >
+                    <span className="block font-display text-xs font-semibold text-[#8e8e9a]">
+                      {info.label}
+                    </span>
+                    <span className="mt-1.5 block font-display text-sm font-semibold text-white md:mt-0 md:text-base">
+                      {info.value}
+                    </span>
+                  </motion.div>
+                ))}
+
                 {[
                   {
                     key: 'email' as const,
@@ -356,7 +295,7 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
                     href: `mailto:${email}`,
                     external: false,
                     copyValue: email,
-                    actionLabel: 'Написать',
+                    actionLabel: t.contact.write,
                   },
                   {
                     key: 'telegram' as const,
@@ -365,7 +304,7 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
                     href: telegramUrl,
                     external: true,
                     copyValue: telegramHandle,
-                    actionLabel: 'Открыть',
+                    actionLabel: t.contact.open,
                   },
                   {
                     key: 'github' as const,
@@ -374,14 +313,14 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
                     href: githubUrl,
                     external: true,
                     copyValue: githubUrl,
-                    actionLabel: 'Открыть',
+                    actionLabel: t.contact.open,
                   },
                 ].map((item, idx) => (
                   <motion.div
                     key={item.key}
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.06 + idx * 0.06, ease: EASE_OUT }}
+                    transition={{ duration: 0.38, delay: 0.14 + idx * 0.05, ease: EASE_OUT }}
                     className="flex flex-col gap-4 py-7 md:flex-row md:items-center md:justify-between"
                   >
                     <div className="min-w-0 md:grid md:flex-1 md:grid-cols-[160px_1fr] md:items-baseline md:gap-4">
@@ -419,12 +358,12 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
                         {copiedKey === item.key ? (
                           <>
                             <Check className="h-3.5 w-3.5" />
-                            Скопировано
+                            {t.contact.copied}
                           </>
                         ) : (
                           <>
                             <Copy className="h-3.5 w-3.5" />
-                            Копировать
+                            {t.contact.copy}
                           </>
                         )}
                       </LiquidGlassButton>
@@ -445,7 +384,7 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
-            onClick={() => setSelectedProject(null)}
+            onClick={() => setSelectedProjectId(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6 backdrop-blur-sm"
           >
             <motion.div
@@ -458,8 +397,8 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
             >
               <button
                 type="button"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Закрыть"
+                onClick={() => setSelectedProjectId(null)}
+                aria-label={t.projects.closeAria}
                 className="absolute right-5 top-5 rounded-full p-1.5 text-[#8e8e9a] transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />

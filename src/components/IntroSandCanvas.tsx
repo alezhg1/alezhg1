@@ -651,9 +651,9 @@ export function IntroSandCanvas({
         <button
           type="button"
           onClick={handleSkip}
-          className="fixed bottom-4 right-4 z-50 px-3 py-2 font-display text-[10px] font-medium tracking-[0.2em] text-white/90 opacity-35 transition-opacity duration-200 hover:opacity-90 focus-visible:opacity-100 focus-visible:outline-none cursor-pointer"
+          className="fixed bottom-4 right-4 z-50 px-3 py-2 font-display text-[10px] font-medium tracking-[0.2em] text-white/90 opacity-35 whitespace-nowrap transition-opacity duration-200 hover:opacity-90 focus-visible:opacity-100 focus-visible:outline-none cursor-pointer"
         >
-          SKIP
+          SKIP ANIM
         </button>
       )}
     </>
