@@ -6,8 +6,6 @@ import { LiquidGlassBar } from './components/LiquidGlassBar';
 import { LiquidGlassButton } from './components/LiquidGlassButton';
 import { PortfolioViews, type PortfolioSection } from './components/PortfolioViews';
 
-const SESSION_KEY = 'introPlayed';
-
 const MENU_ITEMS: Array<{ id: PortfolioSection; label: string }> = [
   { id: 'projects', label: 'ПРОЕКТЫ' },
   { id: 'stack', label: 'СТЕК' },
@@ -21,14 +19,7 @@ function computeWordmarkFontSize(): number {
 }
 
 export default function App() {
-  const [alreadyPlayed, setAlreadyPlayed] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem(SESSION_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
-  const [introDone, setIntroDone] = useState<boolean>(() => alreadyPlayed);
+  const [introDone, setIntroDone] = useState<boolean>(false);
   const [replayToken, setReplayToken] = useState(0);
   const [activeSection, setActiveSection] = useState<PortfolioSection | null>(null);
   const [wordmarkSize, setWordmarkSize] = useState<number>(() => computeWordmarkFontSize());
@@ -60,11 +51,6 @@ export default function App() {
   }, []);
 
   const handleIntroComplete = useCallback(() => {
-    try {
-      sessionStorage.setItem(SESSION_KEY, 'true');
-    } catch {
-      // ignore storage restrictions
-    }
     if (wordmarkRef.current) {
       wordmarkRef.current.style.opacity = '1';
     }
@@ -74,7 +60,6 @@ export default function App() {
   const handleReplayIntro = () => {
     setActiveSection(null);
     setIntroDone(false);
-    setAlreadyPlayed(false);
     if (wordmarkRef.current) {
       wordmarkRef.current.style.opacity = '0';
     }
@@ -88,7 +73,6 @@ export default function App() {
         key={replayToken}
         onComplete={handleIntroComplete}
         onWordmarkOpacity={handleWordmarkOpacity}
-        initialCompleted={alreadyPlayed}
         wordmarkFontSize={wordmarkSize}
         replayToken={replayToken}
       />

@@ -54,126 +54,6 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/**
- * Draw the atmospheric wide-framed orbital neurograph web underneath the sand particles
- * matching the user's attached reference image with balanced dark margins.
- */
-function drawNeuroGraphBackdrop(
-  ctx: CanvasRenderingContext2D,
-  neuro: NeuroGraphData,
-  cx: number,
-  cy: number,
-  halfW: number,
-  halfH: number,
-  alpha: number,
-  elapsed: number,
-  nodeFlash: Float32Array,
-) {
-  if (alpha <= 0.01) return;
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.globalCompositeOperation = 'lighter';
-
-  // 1. Subtle atmospheric monochrome nebula clouds matching the reference depth
-  const fogSpots = [
-    { x: cx + halfW * 0.42, y: cy - halfH * 0.46, r: Math.max(halfW, halfH) * 0.62, a: 0.12 },
-    { x: cx, y: cy + halfH * 0.05, r: Math.min(halfW, halfH) * 0.64, a: 0.14 },
-    { x: cx - halfW * 0.46, y: cy + halfH * 0.28, r: Math.min(halfW, halfH) * 0.46, a: 0.05 },
-  ];
-  for (const fog of fogSpots) {
-    const fg = ctx.createRadialGradient(fog.x, fog.y, 0, fog.x, fog.y, fog.r);
-    fg.addColorStop(0, `rgba(175,175,195,${fog.a})`);
-    fg.addColorStop(0.5, `rgba(95,95,112,${fog.a * 0.38})`);
-    fg.addColorStop(1, 'rgba(5,5,7,0)');
-    ctx.fillStyle = fg;
-    ctx.beginPath();
-    ctx.arc(fog.x, fog.y, fog.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // 2. Wide sweeping tilted orbital ellipses across the whole frame
-  const neuroTime = elapsed - T_SHIELD_END;
-  for (const el of neuro.ellipses) {
-    ctx.save();
-    ctx.translate(cx + el.cx * halfW, cy + el.cy * halfH);
-    ctx.rotate(el.angle + Math.sin(neuroTime * el.speed) * 0.08);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, el.rx * halfW, el.ry * halfH, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(218,218,232,${el.alpha})`;
-    ctx.lineWidth = 0.85;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // 3. Hair-thin constellation rays & core web chords
-  const nodes = neuro.nodes;
-  for (let i = 0; i < neuro.edges.length; i++) {
-    const [aIdx, bIdx, edgeAlpha] = neuro.edges[i];
-    const a = nodes[aIdx];
-    const b = nodes[bIdx];
-    const x1 = cx + a.x * halfW;
-    const y1 = cy + a.y * halfH;
-    const x2 = cx + b.x * halfW;
-    const y2 = cy + b.y * halfH;
-
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.strokeStyle = `rgba(220,220,235,${edgeAlpha * 0.72})`;
-    ctx.lineWidth = a.core && b.core ? 0.8 : 0.7;
-    ctx.stroke();
-  }
-
-  // 4. Blazing luminous ringed core orbs & glowing outer satellite tips
-  const minScale = Math.min(halfW, halfH);
-  for (let i = 0; i < nodes.length; i++) {
-    const n = nodes[i];
-    const nx = cx + n.x * halfW;
-    const ny = cy + n.y * halfH;
-    const baseR = Math.max(2.5, n.r * minScale * 1.15);
-    const pulse = 0.88 + 0.12 * Math.sin(elapsed * 2.6 + neuro.nodePhases[i]);
-    const flash = nodeFlash[i];
-    const glowR = baseR * (n.mega ? 3.8 : n.core ? 3.2 : 2.6) * (1 + flash * 0.35);
-
-    // Outer luminous bloom halo
-    const ng = ctx.createRadialGradient(nx, ny, baseR * 0.15, nx, ny, glowR);
-    ng.addColorStop(0, `rgba(255,255,255,${Math.min(1, (n.core ? 0.96 : 0.72) * pulse + flash * 0.3)})`);
-    ng.addColorStop(0.28, `rgba(235,235,248,${(n.core ? 0.56 : 0.32) * pulse})`);
-    ng.addColorStop(0.6, `rgba(180,180,200,${(n.core ? 0.16 : 0.08)})`);
-    ng.addColorStop(1, 'rgba(5,5,7,0)');
-    ctx.fillStyle = ng;
-    ctx.beginPath();
-    ctx.arc(nx, ny, glowR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Crisp Obsidian-style concentric ring halo around core orbs
-    if (n.core) {
-      ctx.beginPath();
-      ctx.arc(nx, ny, baseR * (n.mega ? 1.48 : 1.28), 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(255,255,255,${0.55 + flash * 0.35})`;
-      ctx.lineWidth = n.mega ? 1.1 : 0.85;
-      ctx.stroke();
-
-      if (n.mega) {
-        ctx.beginPath();
-        ctx.arc(nx, ny, baseR * 1.98, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(215,215,230,0.28)';
-        ctx.lineWidth = 0.75;
-        ctx.stroke();
-      }
-    }
-
-    // Crisp hot white core dot
-    ctx.beginPath();
-    ctx.arc(nx, ny, baseR * (n.core ? 0.62 : 0.48), 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
 export function IntroSandCanvas({
   onComplete,
   onWordmarkOpacity,
@@ -212,7 +92,6 @@ export function IntroSandCanvas({
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     skipTriggeredRef.current = false;
 
     const getEffectiveFontSize = () =>
@@ -265,11 +144,9 @@ export function IntroSandCanvas({
       };
     });
 
-    let mode: 'intro' | 'ambient' =
-      initialCompleted || prefersReducedMotion ? 'ambient' : 'intro';
+    let mode: 'intro' | 'ambient' = initialCompleted ? 'ambient' : 'intro';
     let elapsed = mode === 'ambient' ? T_ALEZ_END : 0;
     let completionFired = mode === 'ambient';
-    let shieldDissolveInit = false;
     let lastOverlayOpacity = -1;
 
     const emitOverlayOpacity = (val: number) => {
@@ -395,9 +272,9 @@ export function IntroSandCanvas({
       const minDim = Math.min(width, height);
       const bhScale = Math.min(340, minDim * 0.42);
       const shieldScale = Math.min(285, minDim * 0.37);
-      // Balanced wide floating proportions (not edge-to-edge full width) matching the reference frame
-      const neuroHalfW = Math.min(width * 0.36, Math.max(280, minDim * 0.62));
-      const neuroHalfH = Math.min(height * 0.36, Math.max(210, minDim * 0.43));
+      // Cohesive centerpiece scale matching the black hole & shield proportions
+      const neuroHalfW = Math.min(width * 0.34, Math.max(255, minDim * 0.52));
+      const neuroHalfH = Math.min(height * 0.34, Math.max(200, minDim * 0.4));
 
       const tiltRad = -0.192; // -11 deg cinematic tilt
       const tiltCos = Math.cos(tiltRad);
@@ -407,39 +284,26 @@ export function IntroSandCanvas({
       const inShield = elapsed >= T_BH_END && elapsed < T_SHIELD_END;
       const inNeuro = elapsed >= T_SHIELD_END && elapsed < T_NEURO_END;
       const inAlez = elapsed >= T_NEURO_END;
-      // Continuous silky morph from neurograph directly into ALEZ (no burst, scatter, or bounce)
-      const neuroToAlezT = smoothstep(7.17, 8.3, elapsed);
-      const inNeuroToAlez = elapsed >= 7.17;
-
-      // Stage 1 -> Stage 2: Pure silky continuous morph (no explosion kick, no bounce or snap-back)
+      // Unified silky continuous morphs between every stage (no bursts, fog overlays, or bounce)
       const bhFadeIn = Math.pow(smoothstep(0.0, 1.05, elapsed), 1.45);
       const bhToShieldT = smoothstep(2.25, 3.25, elapsed);
       const inBhOrMorph = elapsed < 3.25;
+      const shieldToNeuroT = smoothstep(4.55, 5.45, elapsed);
+      const inShieldToNeuro = elapsed >= 4.55 && elapsed < 5.45;
+      const neuroToAlezT = smoothstep(7.17, 8.3, elapsed);
+      const inNeuroToAlez = elapsed >= 7.17;
 
-      // Stage 2: Single downward metallic sheen sweep, then straight into dissolve
+      // Stage 2: Single downward metallic sheen sweep, then silky morph straight into pure pixel-sand neurograph
       const shieldGlint1 = inShield ? (elapsed - 3.72) / 0.8 : -1;
       const shieldGlint1Y = -1.08 + shieldGlint1 * 2.16;
       const shieldGlint1Active = shieldGlint1 >= 0 && shieldGlint1 <= 1;
 
-      const shieldDissolveT = inShield ? smoothstep(4.55, 5.1, elapsed) : 0;
-      if (elapsed >= 4.55 && !shieldDissolveInit) {
-        shieldDissolveInit = true;
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-          const p = particles[i];
-          const dx = p.x - cx;
-          const dy = p.y - cy;
-          p.vx += dx * 0.25 - 65 + Math.sin(i * 1.9) * 85;
-          p.vy += dy * 0.2 + 45 + Math.cos(i * 2.3) * 85;
-        }
-      }
-
-      // Stage 3: Wide Orbital Neurograph timing & node flashes
-      const neuroBackdropAlpha = elapsed >= T_SHIELD_END && elapsed < 7.9
-        ? smoothstep(5.3, 6.0, elapsed) * (1 - smoothstep(7.07, 7.77, elapsed))
+      // Stage 3: Pure pixel-sand neurograph impulse flashes
+      const neuroActive = inNeuro || inShieldToNeuro
+        ? smoothstep(5.05, 5.7, elapsed) * (1 - neuroToAlezT)
         : 0;
-      const neuroActive = inNeuro ? smoothstep(5.65, 6.03, elapsed) * (1 - neuroToAlezT) : 0;
 
-      if (inNeuro) {
+      if (inNeuro || inShieldToNeuro) {
         const flashDecay = Math.exp(-3.4 * dt);
         for (let n = 0; n < neuroData.nodeCount; n++) {
           nodeFlash[n] *= flashDecay;
@@ -472,58 +336,38 @@ export function IntroSandCanvas({
         return;
       }
 
-      // Render Neurograph atmospheric backdrop strictly behind sand particles during Stage 3
-      if (neuroBackdropAlpha > 0.01) {
-        drawNeuroGraphBackdrop(
-          ctx,
-          neuroData,
-          cx,
-          cy,
-          neuroHalfW,
-          neuroHalfH,
-          neuroBackdropAlpha,
-          elapsed,
-          nodeFlash,
-        );
-      }
-
       const spring = inBhOrMorph
         ? 11 + smoothstep(0.0, 0.9, elapsed) * 14
-        : inShield
-          ? shieldDissolveT > 0.05
-            ? 1.8
-            : 24
-          : inNeuroToAlez
-            ? 12 + smoothstep(7.17, 8.6, elapsed) * 8
-            : 10 + smoothstep(5.1, 5.9, elapsed) * 16;
+        : inShieldToNeuro
+          ? 12 + smoothstep(4.55, 5.45, elapsed) * 8
+          : inShield
+            ? 24
+            : inNeuroToAlez
+              ? 12 + smoothstep(7.17, 8.6, elapsed) * 8
+              : 18;
 
-      // Critically/over-damped during neuro->ALEZ morph (c >= 2*sqrt(k)) so particles settle strictly monotonically with zero bounce
-      const alezDampRate = 2.08 * Math.sqrt(spring);
-      const damping = inBhOrMorph
-        ? Math.exp(-7.4 * dt) // Critically damped: settles smoothly onto orbit with zero bounce
-        : inShield && shieldDissolveT > 0.05
-          ? Math.exp(-2.4 * dt)
-          : inNeuroToAlez
-            ? Math.exp(-alezDampRate * dt)
-            : Math.exp(-6.6 * dt);
+      // Critically damped across all morphs (c >= 2*sqrt(k)) so every stage settles cleanly like magnetic sand
+      const dampRate = inBhOrMorph
+        ? 7.4
+        : inShieldToNeuro || inNeuroToAlez
+          ? 2.08 * Math.sqrt(spring)
+          : 6.8;
+      const damping = Math.exp(-dampRate * dt);
 
       const curlStrength = inBhOrMorph
         ? 14 + Math.sin(bhToShieldT * Math.PI) * 52
-        : inShield
-          ? shieldDissolveT > 0.01
-            ? 145 * shieldDissolveT
-            : 7
+        : inShieldToNeuro
+          ? Math.sin(shieldToNeuroT * Math.PI) * 44
           : inNeuroToAlez
             ? Math.sin(neuroToAlezT * Math.PI) * 26
-            : elapsed < 5.8
-              ? 100 * (1 - smoothstep(5.17, 5.8, elapsed))
-              : 6;
+            : 6;
 
       const counts = [0, 0, 0, 0];
       let glowCount = 0;
 
       const shieldReady = shieldPoints.length > 0;
       const neuroPoints = neuroData.points;
+      const neuroEllipses = neuroData.ellipses;
       const neuroEdges = neuroData.edgeCount;
       const neuroClock = elapsed - T_SHIELD_END;
 
@@ -593,21 +437,13 @@ export function IntroSandCanvas({
             lum = bhLum * bhFadeIn;
             extraGlow = bhGlow * bhFadeIn;
           }
-        } else if (inShield) {
+        } else if (inShield && !inShieldToNeuro) {
           if (shieldReady) {
             const sp = shieldPoints[i];
             const breath = 1 + Math.sin(elapsed * 1.4) * 0.004;
             tx = cx + sp.x * shieldScale * breath;
             ty = cy + sp.y * shieldScale * breath;
             lum = sp.lum;
-
-            if (shieldDissolveT > 0.01) {
-              const peelOrder = (1 - sp.x * 0.45 + sp.y * 0.35) * 0.5;
-              const localPeel = Math.max(0, Math.min(1, (shieldDissolveT - peelOrder * 0.35) / 0.65));
-              tx -= localPeel * 110;
-              ty += localPeel * 65;
-              lum *= 1 - localPeel * 0.18;
-            }
 
             if (shieldGlint1Active) {
               const d1 = Math.abs(sp.y - shieldGlint1Y);
@@ -623,40 +459,64 @@ export function IntroSandCanvas({
             ty = cy;
             lum = 0.5;
           }
-        } else if (inNeuro || inAlez) {
-          // Wide floating neurograph smoothly morphing into ALEZ without scatter or rebound
+        } else {
+          // Pure crisp pixel-sand neurograph with orbiting ellipse dust & traveling pulses,
+          // morphing smoothly from the shield (shieldToNeuroT) and straight into ALEZ (neuroToAlezT).
           const np = neuroPoints[i];
           const breath = 1 + Math.sin(elapsed * 1.2 + (np.nodeIndex ?? 0) * 0.22) * 0.008;
-          const nx = cx + np.x * neuroHalfW * breath;
-          const ny = cy + np.y * neuroHalfH * breath;
+          let relX = np.x;
+          let relY = np.y;
+
+          if (np.ellipseIndex !== undefined && np.ellipseAngle !== undefined) {
+            const el = neuroEllipses[np.ellipseIndex];
+            const theta = np.ellipseAngle + neuroClock * el.speed * 1.65;
+            const ex = Math.cos(theta) * el.rx;
+            const ey = Math.sin(theta) * el.ry;
+            const ca = Math.cos(el.angle);
+            const sa = Math.sin(el.angle);
+            relX = el.cx + ex * ca - ey * sa;
+            relY = el.cy + ex * sa + ey * ca;
+          }
+
+          const nx = cx + relX * neuroHalfW * breath;
+          const ny = cy + relY * neuroHalfH * breath;
           let nLum = np.lum;
 
           if (neuroToAlezT < 0.99) {
             if (np.isNode && np.nodeIndex !== undefined) {
-              const basePulse = 0.84 + 0.16 * Math.sin(elapsed * 2.6 + neuroData.nodePhases[np.nodeIndex]);
+              const basePulse = 0.86 + 0.14 * Math.sin(elapsed * 2.4 + neuroData.nodePhases[np.nodeIndex]);
               const arrival = nodeFlash[np.nodeIndex];
-              nLum = Math.min(1, nLum * basePulse + arrival * 0.55);
+              nLum = Math.min(1, nLum * basePulse + arrival * 0.36);
               if (np.isHalo) {
-                sizeBoost = arrival * 0.35 * (1 - neuroToAlezT);
-                extraGlow = arrival * 0.28 * (1 - neuroToAlezT);
+                sizeBoost = arrival * 0.2;
+                extraGlow = arrival * 0.14 * (1 - neuroToAlezT);
               } else {
-                sizeBoost = arrival * 0.48 * (1 - neuroToAlezT);
-                extraGlow = ((nLum > 0.88 ? 0.14 : 0) + arrival * 0.35) * (1 - neuroToAlezT);
+                sizeBoost = arrival * 0.3;
+                extraGlow = ((nLum > 0.9 ? 0.12 : 0) + arrival * 0.2) * (1 - neuroToAlezT);
               }
             } else if (np.edgeIndex !== undefined && np.edgeT !== undefined) {
               const ei = np.edgeIndex % neuroEdges;
               const head = ((neuroClock * neuroData.edgeSpeeds[ei] + neuroData.edgePhases[ei]) % 1.35) - 0.15;
               const dPulse = Math.abs(np.edgeT - head);
-              if (dPulse < 0.16) {
-                const intensity = (1 - dPulse / 0.16) * neuroActive;
-                nLum = Math.min(1, nLum + intensity * 0.78);
-                sizeBoost = intensity * 0.6;
-                extraGlow = intensity * 0.42;
+              if (dPulse < 0.14) {
+                const intensity = (1 - dPulse / 0.14) * neuroActive;
+                nLum = Math.min(1, nLum + intensity * 0.62);
+                sizeBoost = intensity * 0.42;
+                extraGlow = intensity * 0.24;
               }
             }
           }
 
-          if (neuroToAlezT > 0) {
+          if (inShieldToNeuro && shieldReady) {
+            const sp = shieldPoints[i];
+            const shX = cx + sp.x * shieldScale;
+            const shY = cy + sp.y * shieldScale;
+            tx = shX + (nx - shX) * shieldToNeuroT;
+            ty = shY + (ny - shY) * shieldToNeuroT;
+            lum = sp.lum * (1 - shieldToNeuroT) + nLum * shieldToNeuroT;
+            extraGlow *= shieldToNeuroT;
+            sizeBoost *= shieldToNeuroT;
+          } else if (neuroToAlezT > 0) {
             const ap = alezPoints[i];
             tx = nx + (ap.x - nx) * neuroToAlezT;
             ty = ny + (ap.y - ny) * neuroToAlezT;
@@ -768,6 +628,18 @@ export function IntroSandCanvas({
     setShowSkip(false);
   };
 
+  useEffect(() => {
+    if (!showSkip) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        handleSkip();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showSkip]);
+
   return (
     <>
       <canvas
@@ -779,7 +651,7 @@ export function IntroSandCanvas({
         <button
           type="button"
           onClick={handleSkip}
-          className="fixed bottom-6 right-7 z-30 font-display text-[10px] font-medium tracking-[0.2em] text-white/90 opacity-25 transition-opacity duration-200 hover:opacity-70 focus-visible:opacity-90 focus-visible:outline-none cursor-pointer"
+          className="fixed bottom-4 right-4 z-50 px-3 py-2 font-display text-[10px] font-medium tracking-[0.2em] text-white/90 opacity-35 transition-opacity duration-200 hover:opacity-90 focus-visible:opacity-100 focus-visible:outline-none cursor-pointer"
         >
           SKIP
         </button>

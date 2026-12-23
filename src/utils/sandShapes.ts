@@ -17,6 +17,9 @@ export interface SampledPoint {
   isNode?: boolean;
   /** Optional flag for crisp outer node halo ring */
   isHalo?: boolean;
+  /** Optional ellipse index & base angle for gentle orbital drift */
+  ellipseIndex?: number;
+  ellipseAngle?: number;
 }
 
 export interface NeuroNode {
@@ -133,6 +136,8 @@ function shuffleAndFit(points: SampledPoint[], targetCount: number, rng: () => n
       nodeIndex: base.nodeIndex,
       isNode: base.isNode,
       isHalo: base.isHalo,
+      ellipseIndex: base.ellipseIndex,
+      ellipseAngle: base.ellipseAngle,
     });
     idx++;
   }
@@ -392,38 +397,38 @@ export function buildNeuroGraphData(count: number): NeuroGraphData {
     [16, 17, 0.24], [14, 18, 0.22], [18, 36, 0.22],
   ];
 
-  // Build crisp pixel-sand distribution riding nodes, sweeping ellipses, and long radial rays
+  // Build crisp pixel-sand distribution matching the monochrome density of the black hole & shield
   const points: SampledPoint[] = [];
-  const nodeBudget = Math.floor(count * 0.44);
-  const ellipseBudget = Math.floor(count * 0.26);
+  const nodeBudget = Math.floor(count * 0.34);
+  const ellipseBudget = Math.floor(count * 0.32);
   const edgeBudget = count - nodeBudget - ellipseBudget;
 
-  // Weight core orbs heavier so the bright luminous cluster sparkles densely
-  const totalWeight = nodes.reduce((acc, n) => acc + Math.pow(n.r, 1.7) * (n.core ? 1.55 : 0.72), 0);
+  // Tighter, crisper core orbs & distinct dotted rings (no overcrowded glowing blobs)
+  const totalWeight = nodes.reduce((acc, n) => acc + Math.pow(n.r, 1.55) * (n.core ? 1.3 : 0.78), 0);
   nodes.forEach((n, nodeIndex) => {
-    const share = Math.max(24, Math.round(((Math.pow(n.r, 1.7) * (n.core ? 1.55 : 0.72)) / totalWeight) * nodeBudget));
-    const haloCount = n.core ? Math.round(share * 0.34) : Math.round(share * 0.28);
+    const share = Math.max(20, Math.round(((Math.pow(n.r, 1.55) * (n.core ? 1.3 : 0.78)) / totalWeight) * nodeBudget));
+    const haloCount = n.core ? Math.round(share * 0.42) : Math.round(share * 0.34);
     const coreCount = share - haloCount;
 
     for (let i = 0; i < coreCount; i++) {
       const a = rng() * Math.PI * 2;
-      const dist = n.r * Math.pow(rng(), 0.78);
+      const dist = n.r * 0.8 * Math.pow(rng(), 0.72);
       points.push({
         x: n.x + Math.cos(a) * dist,
-        y: n.y + Math.sin(a) * dist * 1.45, // compensate aspect slightly on 16:9
-        lum: Math.min(1, n.imp * (0.78 + (1 - dist / n.r) * 0.3)),
+        y: n.y + Math.sin(a) * dist * 1.36, // compensate aspect slightly on 16:9
+        lum: Math.min(0.98, n.imp * (0.64 + (1 - dist / (n.r * 0.8)) * 0.34)),
         nodeIndex,
         isNode: true,
       });
     }
 
     for (let i = 0; i < haloCount; i++) {
-      const a = (i / haloCount) * Math.PI * 2 + (rng() - 0.5) * 0.1;
-      const mult = n.mega && i % 2 === 0 ? 1.72 : 1.32;
+      const a = (i / haloCount) * Math.PI * 2 + (rng() - 0.5) * 0.08;
+      const mult = n.mega && i % 2 === 0 ? 1.62 : 1.24;
       points.push({
         x: n.x + Math.cos(a) * n.r * mult,
-        y: n.y + Math.sin(a) * n.r * mult * 1.45,
-        lum: n.core ? 0.88 : 0.65,
+        y: n.y + Math.sin(a) * n.r * mult * 1.36,
+        lum: n.core ? 0.78 : 0.58,
         nodeIndex,
         isNode: true,
         isHalo: true,
@@ -431,20 +436,22 @@ export function buildNeuroGraphData(count: number): NeuroGraphData {
     }
   });
 
-  // Sand particles gliding along the wide sweeping orbital ellipses
+  // Sand particles gliding along the sweeping orbital ellipses (echoing the black hole disk)
   const perEllipse = Math.floor(ellipseBudget / ellipses.length);
-  ellipses.forEach((el) => {
+  ellipses.forEach((el, ellipseIndex) => {
     const ca = Math.cos(el.angle);
     const sa = Math.sin(el.angle);
     for (let i = 0; i < perEllipse; i++) {
-      const t = (i / perEllipse) * Math.PI * 2 + (rng() - 0.5) * 0.08;
+      const t = (i / perEllipse) * Math.PI * 2 + (rng() - 0.5) * 0.06;
       const ex = Math.cos(t) * el.rx;
       const ey = Math.sin(t) * el.ry;
       points.push({
         x: el.cx + ex * ca - ey * sa,
         y: el.cy + ex * sa + ey * ca,
-        lum: 0.32 + rng() * 0.38,
+        lum: 0.3 + rng() * 0.44,
         isNode: false,
+        ellipseIndex,
+        ellipseAngle: t,
       });
     }
   });
