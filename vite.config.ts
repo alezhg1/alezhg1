@@ -7,9 +7,7 @@ import {defineConfig} from 'vite';
 export default defineConfig(({command}) => {
   const rawBase = process.env.VITE_BASE_PATH?.trim();
   const base = rawBase
-    ? rawBase.endsWith('/')
-      ? rawBase
-      : `${rawBase}/`
+    ? `${rawBase.replace(/\/+$/, '')}/`
     : command === 'build'
       ? './'
       : '/';
