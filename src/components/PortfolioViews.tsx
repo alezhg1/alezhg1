@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Check, Copy, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail, X } from 'lucide-react';
 import grailShieldUrl from '../assets/grail-shield.svg';
 import { LiquidGlassButton } from './LiquidGlassButton';
 
@@ -152,27 +152,23 @@ interface PortfolioViewsProps {
 
 export function PortfolioViews({ section }: PortfolioViewsProps) {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [sender, setSender] = useState('');
-  const [message, setMessage] = useState('');
-  const [sent, setSent] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'email' | 'telegram' | 'github' | null>(null);
 
-  const email = 'hello@alez.dev';
+  const email = 'azimovroon@gmail.com';
+  const telegramHandle = '@newzelland';
+  const telegramUrl = 'https://t.me/newzelland';
+  const githubUrl = 'https://github.com/alezhg1';
 
-  const handleCopyEmail = async () => {
+  const handleCopy = async (key: 'email' | 'telegram' | 'github', value: string) => {
     try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      window.setTimeout(() => {
+        setCopiedKey((current) => (current === key ? null : current));
+      }, 1800);
     } catch {
-      setCopied(false);
+      setCopiedKey(null);
     }
-  };
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!message.trim()) return;
-    setSent(true);
   };
 
   return (
@@ -334,98 +330,108 @@ export function PortfolioViews({ section }: PortfolioViewsProps) {
           )}
 
           {section === 'contact' && (
-            <div className="grid w-full gap-14 md:grid-cols-[1fr_1.1fr]">
+            <div className="w-full">
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, ease: EASE_OUT }}
               >
                 <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
-                  Контакт
+                  Хлистунов Артём
                 </h1>
-                <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#9e9eaa]">
-                  Открыт к обсуждению инженерных задач, продуктовых прототипов и интерактивных систем.
+                <p className="mt-2 font-display text-xs font-medium tracking-[0.14em] text-[#b2b2be] uppercase">
+                  R&amp;D Engineer
                 </p>
-
-                <div className="mt-10 border-t border-[#1b1b22] pt-6">
-                  <p className="text-xs text-[#8e8e9a]">Прямая почта</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-4">
-                    <span className="font-display text-sm font-semibold text-white">{email}</span>
-                    <LiquidGlassButton compact onClick={handleCopyEmail}>
-                      {copied ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          Скопировано
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          Копировать
-                        </>
-                      )}
-                    </LiquidGlassButton>
-                  </div>
-                </div>
+                <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
+                  Открыт к обсуждению любых вопросов и задач, продуктовых прототипов и готовых систем.
+                </p>
               </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.44, delay: 0.08, ease: EASE_OUT }}
-                className="rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]/85 p-7 backdrop-blur-sm"
-              >
-                {sent ? (
-                  <div className="flex flex-col gap-4 py-8">
-                    <p className="text-lg font-medium text-white">Черновик сообщения сохранён</p>
-                    <p className="text-sm leading-relaxed text-[#9e9eaa]">
-                      Для прямой отправки используйте адрес {email} — локальная форма сохраняет сообщение только в текущей сессии.
-                    </p>
-                    <LiquidGlassButton
-                      compact
-                      onClick={() => {
-                        setSent(false);
-                        setSender('');
-                        setMessage('');
-                      }}
-                      className="mt-2 w-fit"
-                    >
-                      Новое сообщение
-                    </LiquidGlassButton>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                    <div>
-                      <label htmlFor="contact-sender" className="block text-xs text-[#9e9eaa]">
-                        Имя или контакт
-                      </label>
-                      <input
-                        id="contact-sender"
-                        type="text"
-                        value={sender}
-                        onChange={(e) => setSender(e.target.value)}
-                        placeholder="email или telegram"
-                        className="mt-2 w-full rounded-xl border border-[#222228] bg-[#050507] px-3.5 py-2.5 text-sm text-white placeholder-[#555562] transition-colors focus:border-[#555566] focus:outline-none"
-                      />
+              <div className="mt-12 w-full divide-y divide-[#1b1b22] border-y border-[#1b1b22]">
+                {[
+                  {
+                    key: 'email' as const,
+                    label: 'Email',
+                    display: email,
+                    href: `mailto:${email}`,
+                    external: false,
+                    copyValue: email,
+                    actionLabel: 'Написать',
+                  },
+                  {
+                    key: 'telegram' as const,
+                    label: 'Telegram',
+                    display: telegramHandle,
+                    href: telegramUrl,
+                    external: true,
+                    copyValue: telegramHandle,
+                    actionLabel: 'Открыть',
+                  },
+                  {
+                    key: 'github' as const,
+                    label: 'GitHub',
+                    display: githubUrl,
+                    href: githubUrl,
+                    external: true,
+                    copyValue: githubUrl,
+                    actionLabel: 'Открыть',
+                  },
+                ].map((item, idx) => (
+                  <motion.div
+                    key={item.key}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.06 + idx * 0.06, ease: EASE_OUT }}
+                    className="flex flex-col gap-4 py-7 md:flex-row md:items-center md:justify-between"
+                  >
+                    <div className="min-w-0 md:grid md:flex-1 md:grid-cols-[160px_1fr] md:items-baseline md:gap-4">
+                      <span className="block font-display text-xs font-semibold text-[#8e8e9a]">
+                        {item.label}
+                      </span>
+                      <a
+                        href={item.href}
+                        target={item.external ? '_blank' : undefined}
+                        rel={item.external ? 'noopener noreferrer' : undefined}
+                        className="mt-1.5 inline-flex w-fit max-w-full items-center gap-2 break-all font-display text-sm font-semibold text-white transition-colors duration-200 hover:text-[#d0d0d8] hover:underline hover:underline-offset-4 md:mt-0 md:text-base"
+                      >
+                        {item.display}
+                      </a>
                     </div>
-                    <div>
-                      <label htmlFor="contact-message" className="block text-xs text-[#9e9eaa]">
-                        Сообщение
-                      </label>
-                      <textarea
-                        id="contact-message"
-                        rows={4}
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Коротко о задаче или проекте..."
-                        className="mt-2 w-full resize-none rounded-xl border border-[#222228] bg-[#050507] px-3.5 py-2.5 text-sm text-white placeholder-[#555562] transition-colors focus:border-[#555566] focus:outline-none"
-                      />
+
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <a
+                        href={item.href}
+                        target={item.external ? '_blank' : undefined}
+                        rel={item.external ? 'noopener noreferrer' : undefined}
+                        className="glass-btn h-9 px-4 text-[10px]"
+                      >
+                        {item.key === 'email' ? (
+                          <Mail className="h-3.5 w-3.5" />
+                        ) : (
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        )}
+                        {item.actionLabel}
+                      </a>
+                      <LiquidGlassButton
+                        compact
+                        onClick={() => handleCopy(item.key, item.copyValue)}
+                      >
+                        {copiedKey === item.key ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" />
+                            Скопировано
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Копировать
+                          </>
+                        )}
+                      </LiquidGlassButton>
                     </div>
-                    <LiquidGlassButton type="submit" compact className="w-fit">
-                      Отправить
-                    </LiquidGlassButton>
-                  </form>
-                )}
-              </motion.div>
+                  </motion.div>
+                ))}
+              </div>
             </div>
           )}
         </motion.main>
