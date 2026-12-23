@@ -2,13 +2,11 @@ export type Lang = 'ru' | 'en';
 
 export interface ProjectTranslation {
   id: string;
+  folder: 'grail' | 'pshyholohist' | 'gargantua' | 'void';
   title: string;
-  year: string;
-  domain: string;
   summary: string;
   details: string;
-  stack: string;
-  visual: 'shield' | 'neuro' | 'monolith';
+  visual: 'shield' | 'neuro' | 'gargantua' | 'void';
 }
 
 export interface StackGroupTranslation {
@@ -36,7 +34,10 @@ export interface SiteCopy {
   projects: {
     title: string;
     subtitle: string;
-    closeAria: string;
+    openProject: string;
+    backToProjects: string;
+    prevImage: string;
+    nextImage: string;
     items: ProjectTranslation[];
   };
   stack: {
@@ -78,45 +79,51 @@ export const COPY: Record<Lang, SiteCopy> = {
       'Проектирую высокопроизводительные и защищённые программные системы с нуля. Работаю на пересечении системной разработки (Linux, Rust, C++), информационной безопасности, численного моделирования и прикладного ИИ — от низкоуровневой архитектуры и криптографии до обучения нейросетей и научных визуализаций.',
     projects: {
       title: 'Проекты',
-      subtitle:
-        'Избранные разработки в области защищённых интерфейсов, визуализации графов и процедурной графики.',
-      closeAria: 'Закрыть',
+      subtitle: 'Избранные разработки, прототипы и исследовательские системы.',
+      openProject: 'Открыть проект',
+      backToProjects: 'К проектам',
+      prevImage: 'Предыдущее изображение',
+      nextImage: 'Следующее изображение',
       items: [
         {
           id: 'grail-os',
+          folder: 'grail',
           title: 'Grail OS',
-          year: '2026',
-          domain: 'Безопасность и архитектура',
           summary:
-            'Минималистичная контрразведывательная среда с локальным шифрованием и строгой изоляцией сессий.',
+            'Минималистичная защищённая рабочая среда с локальным шифрованием и строгой изоляцией сессий.',
           details:
             'Проект построен вокруг идеи нулевого визуального шума: быстрый доступ к защищённым рабочим пространствам, журналу событий и аппаратной верификации. Интерфейс полностью монохромный, рассчитан на длительную фокусированную работу без отвлекающих акцентов.',
-          stack: 'TypeScript · Rust · React · WebCrypto',
           visual: 'shield',
         },
         {
           id: 'psycholog',
+          folder: 'pshyholohist',
           title: 'ПСИХОЛОГ',
-          year: '2025',
-          domain: 'Граф сознания и заметки',
           summary:
             'Интерактивный граф связей для анализа мыслей, паттернов поведения и личной рефлексии.',
           details:
             'Вдохновлён представлением графов знаний в Obsidian. Узлы отражают повторяющиеся темы и состояния, а рёбра визуализируют смысловые переходы и частоту взаимосвязей. Включает быстрый поиск, фильтрацию по периодам и локальное хранение данных.',
-          stack: 'TypeScript · Canvas 2D · Framer Motion · Local-First',
           visual: 'neuro',
         },
         {
-          id: 'sand-engine',
-          title: 'Digital Sand Engine',
-          year: '2026',
-          domain: 'Интерактивная графика',
+          id: 'gargantua',
+          folder: 'gargantua',
+          title: 'Gargantua',
           summary:
-            'Движок морфинга тысяч микро-частиц через векторное сэмплирование SVG и текстовых масок.',
+            'Интерактивная визуализация чёрной дыры с гравитационным линзированием и аккреционным диском.',
           details:
-            'Единый пул из 5 600 квадратных пикселей с независимым от частоты экрана расчётом физики (deltaTime), curl-турбулентностью, пружинным притяжением и батчингом отрисовки по цветовым группам для стабильных 60–144 Гц на Retina/4K дисплеях.',
-          stack: 'HTML5 Canvas · TypeScript · Offscreen Sampling',
-          visual: 'monolith',
+            'Исследовательский проект в области численного моделирования и процедурной графики. Подробное описание и технические детали будут дополнены вместе с материалами проекта.',
+          visual: 'gargantua',
+        },
+        {
+          id: 'void',
+          folder: 'void',
+          title: 'Void',
+          summary:
+            'Минималистичная экспериментальная система, сфокусированная на скорости, тишине и чистой архитектуре.',
+          details:
+            'Экспериментальный проект с акцентом на минимальный оверхед и предсказуемое поведение системы. Подробное описание и технические детали будут дополнены позже.',
+          visual: 'void',
         },
       ],
     },
@@ -196,45 +203,51 @@ export const COPY: Record<Lang, SiteCopy> = {
       'I engineer high-performance, security-hardened software systems from the ground up. I work at the intersection of systems programming (Linux, Rust, C++), information security, numerical simulation, and applied AI — from low-level architecture and cryptography to neural network training and scientific visualization.',
     projects: {
       title: 'Projects',
-      subtitle:
-        'Selected work across security-focused interfaces, graph visualization, and procedural graphics.',
-      closeAria: 'Close',
+      subtitle: 'Selected engineering work, prototypes, and research systems.',
+      openProject: 'Open project',
+      backToProjects: 'Back to projects',
+      prevImage: 'Previous image',
+      nextImage: 'Next image',
       items: [
         {
           id: 'grail-os',
+          folder: 'grail',
           title: 'Grail OS',
-          year: '2026',
-          domain: 'Security & Architecture',
           summary:
-            'Minimalist counterintelligence workspace with local encryption and strict session isolation.',
+            'Minimalist security-hardened workspace with local encryption and strict session isolation.',
           details:
             'Built around zero visual noise: rapid access to isolated workspaces, audit logs, and hardware verification. The strictly monochrome interface is designed for sustained focused work without distracting accents.',
-          stack: 'TypeScript · Rust · React · WebCrypto',
           visual: 'shield',
         },
         {
           id: 'psycholog',
+          folder: 'pshyholohist',
           title: 'PSYCHOLOG',
-          year: '2025',
-          domain: 'Knowledge Graph & Notes',
           summary:
             'Interactive relationship graph for analyzing thoughts, behavioral patterns, and personal reflection.',
           details:
             'Inspired by knowledge graphs in Obsidian. Nodes represent recurring themes and states, while edges map semantic transitions and connection frequency. Includes fast search, period filtering, and local-first storage.',
-          stack: 'TypeScript · Canvas 2D · Framer Motion · Local-First',
           visual: 'neuro',
         },
         {
-          id: 'sand-engine',
-          title: 'Digital Sand Engine',
-          year: '2026',
-          domain: 'Interactive Graphics',
+          id: 'gargantua',
+          folder: 'gargantua',
+          title: 'Gargantua',
           summary:
-            'Morphing engine for thousands of micro-particles via offscreen SVG and text-mask sampling.',
+            'Interactive black hole visualization featuring gravitational lensing and an accretion disk.',
           details:
-            'A unified pool of 5,600 square pixels with frame-rate-independent physics (deltaTime), curl-noise turbulence, critically damped springs, and color-bucketed batch rendering for steady 60–144 Hz on Retina/4K displays.',
-          stack: 'HTML5 Canvas · TypeScript · Offscreen Sampling',
-          visual: 'monolith',
+            'A research project exploring numerical simulation and procedural graphics. Extended write-up and technical details will be added alongside project media.',
+          visual: 'gargantua',
+        },
+        {
+          id: 'void',
+          folder: 'void',
+          title: 'Void',
+          summary:
+            'Minimalist experimental system focused on speed, quiet precision, and clean architecture.',
+          details:
+            'An experimental project emphasizing minimal overhead and predictable system behavior. Extended write-up and technical details will be added later.',
+          visual: 'void',
         },
       ],
     },

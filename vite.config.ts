@@ -17,6 +17,52 @@ export default defineConfig(({command}) => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'project-assets-manifest',
+        resolveId(id: string) {
+          if (id === 'virtual:project-assets') {
+            return '\0virtual:project-assets';
+          }
+          return null;
+        },
+        load(id: string) {
+          if (id !== '\0virtual:project-assets') {
+            return null;
+          }
+          const rootDir = path.resolve(__dirname, 'public/assets/project_assets');
+          const imgExtRe = /\.(png|jpe?g|webp|gif|avif)$/i;
+          const previewRe = /^preview\.(png|jpe?g|webp|gif|avif)$/i;
+          const numberedRe = /^image(\d+)\.(png|jpe?g|webp|gif|avif)$/i;
+          const manifest: Record<string, {preview: string | null; images: string[]}> = {};
+
+          if (fs.existsSync(rootDir)) {
+            for (const entry of fs.readdirSync(rootDir, {withFileTypes: true})) {
+              if (!entry.isDirectory()) continue;
+              const folderPath = path.join(rootDir, entry.name);
+              const files = fs
+                .readdirSync(folderPath, {withFileTypes: true})
+                .filter((f) => f.isFile() && imgExtRe.test(f.name))
+                .map((f) => f.name);
+
+              const preview = files.find((f) => previewRe.test(f)) ?? null;
+              const images = files
+                .filter((f) => !previewRe.test(f))
+                .sort((a, b) => {
+                  const ma = a.match(numberedRe);
+                  const mb = b.match(numberedRe);
+                  if (ma && mb) return Number(ma[1]) - Number(mb[1]);
+                  if (ma) return -1;
+                  if (mb) return 1;
+                  return a.localeCompare(b, undefined, {numeric: true});
+                });
+
+              manifest[entry.name] = {preview, images};
+            }
+          }
+
+          return `export default ${JSON.stringify(manifest)};`;
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

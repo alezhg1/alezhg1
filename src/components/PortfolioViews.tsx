@@ -1,11 +1,40 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Check, Copy, Mail, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Mail,
+} from 'lucide-react';
+import projectAssets from 'virtual:project-assets';
 import grailShieldUrl from '../assets/grail-shield.svg';
 import { COPY, type Lang, type ProjectTranslation } from '../utils/i18n';
 import { LiquidGlassButton } from './LiquidGlassButton';
 
 export type PortfolioSection = 'projects' | 'stack' | 'achievements' | 'contact';
+
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+
+function buildAssetUrl(folder: string, filename: string): string {
+  return `${import.meta.env.BASE_URL}assets/project_assets/${folder}/${filename}`;
+}
+
+function getProjectPreviewUrl(folder: string): string | null {
+  const filename = projectAssets[folder]?.preview ?? null;
+  return filename ? buildAssetUrl(folder, filename) : null;
+}
+
+function getProjectGalleryUrls(folder: string): string[] {
+  const entry = projectAssets[folder];
+  if (!entry) return [];
+  if (entry.images.length > 0) {
+    return entry.images.map((name) => buildAssetUrl(folder, name));
+  }
+  return entry.preview ? [buildAssetUrl(folder, entry.preview)] : [];
+}
 
 function NeuroMiniSvg() {
   const coreNodes: Array<[number, number, number, boolean?]> = [
@@ -20,7 +49,7 @@ function NeuroMiniSvg() {
     [128, 88, 2.4], [88, 96, 1.3],
   ];
   return (
-    <svg viewBox="0 0 200 106" className="h-28 w-full max-w-[220px] opacity-95" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 200 106" className="h-32 w-full max-w-[260px] opacity-90" fill="none" aria-hidden="true">
       <ellipse cx="100" cy="54" rx="58" ry="44" transform="rotate(-6 100 54)" stroke="#626270" strokeWidth="0.6" />
       <ellipse cx="100" cy="54" rx="46" ry="34" transform="rotate(24 100 54)" stroke="#555562" strokeWidth="0.55" />
       <ellipse cx="100" cy="54" rx="70" ry="20" transform="rotate(-22 100 54)" stroke="#50505C" strokeWidth="0.5" />
@@ -56,7 +85,188 @@ function NeuroMiniSvg() {
   );
 }
 
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+function ProjectFallbackVisual({ visual }: { visual: ProjectTranslation['visual'] }) {
+  if (visual === 'shield') {
+    return (
+      <img
+        src={grailShieldUrl}
+        alt="Grail OS"
+        className="h-32 w-auto opacity-85 transition-transform duration-300 group-hover:scale-105"
+      />
+    );
+  }
+  if (visual === 'neuro') {
+    return (
+      <div className="transition-transform duration-300 group-hover:scale-105">
+        <NeuroMiniSvg />
+      </div>
+    );
+  }
+  if (visual === 'gargantua') {
+    return (
+      <svg viewBox="0 0 220 110" className="h-28 w-auto opacity-90 transition-transform duration-300 group-hover:scale-105" fill="none" aria-hidden="true">
+        <ellipse cx="110" cy="55" rx="78" ry="12" transform="rotate(-10 110 55)" stroke="#8E8E9A" strokeWidth="0.9" />
+        <ellipse cx="110" cy="55" rx="56" ry="8" transform="rotate(-10 110 55)" stroke="#D0D0D8" strokeWidth="1" />
+        <circle cx="110" cy="55" r="24" fill="#050507" stroke="#FFFFFF" strokeWidth="1.2" />
+        <path d="M84 55 A26 28 0 0 1 136 55" stroke="#D0D0D8" strokeWidth="0.8" opacity="0.65" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 160 110" className="h-24 w-auto opacity-80 transition-transform duration-300 group-hover:scale-105" fill="none" aria-hidden="true">
+      <circle cx="80" cy="55" r="34" stroke="#4A4A55" strokeWidth="0.8" />
+      <circle cx="80" cy="55" r="20" stroke="#8E8E9A" strokeWidth="0.8" />
+      <circle cx="80" cy="55" r="3" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+interface ProjectDetailViewProps {
+  project: ProjectTranslation;
+  lang: Lang;
+  onClose: () => void;
+}
+
+function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
+  const t = COPY[lang].projects;
+  const images = getProjectGalleryUrls(project.folder);
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+
+  useEffect(() => {
+    setIndex(0);
+    setDirection(1);
+  }, [project.id]);
+
+  const hasMultiple = images.length > 1;
+
+  const goPrev = () => {
+    if (!hasMultiple) return;
+    setDirection(-1);
+    setIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const goNext = () => {
+    if (!hasMultiple) return;
+    setDirection(1);
+    setIndex((prev) => (prev + 1) % images.length);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (hasMultiple && e.key === 'ArrowLeft') goPrev();
+      if (hasMultiple && e.key === 'ArrowRight') goNext();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [hasMultiple, images.length]);
+
+  return (
+    <motion.div
+      key={`project-detail-${project.id}`}
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.34, ease: EASE_OUT }}
+      className="w-full"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        className="mb-8 inline-flex items-center gap-2 font-display text-[11px] font-medium tracking-[0.08em] text-[#9e9eaa] transition-colors duration-200 hover:text-white cursor-pointer"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        {t.backToProjects}
+      </button>
+
+      {/* Image carousel strictly above all description content */}
+      <div className="relative w-full overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]">
+        <div className="relative aspect-[16/9] w-full max-h-[68vh] overflow-hidden">
+          {images.length > 0 ? (
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
+              <motion.img
+                key={images[index]}
+                src={images[index]}
+                alt={`${project.title} — ${index + 1}`}
+                custom={direction}
+                initial={{ opacity: 0, x: direction * 28 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -direction * 28 }}
+                transition={{ duration: 0.3, ease: EASE_OUT }}
+                className="h-full w-full object-cover"
+              />
+            </AnimatePresence>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center">
+              <ProjectFallbackVisual visual={project.visual} />
+            </div>
+          )}
+
+          {hasMultiple && (
+            <>
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label={t.prevImage}
+                className="glass-btn absolute left-4 top-1/2 h-10 w-10 -translate-y-1/2 !p-0"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label={t.nextImage}
+                className="glass-btn absolute right-4 top-1/2 h-10 w-10 -translate-y-1/2 !p-0"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </>
+          )}
+        </div>
+
+        {hasMultiple && (
+          <div className="flex items-center justify-between border-t border-[#18181f] px-5 py-3">
+            <div className="flex items-center gap-2">
+              {images.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  aria-label={`${i + 1} / ${images.length}`}
+                  onClick={() => {
+                    setDirection(i >= index ? 1 : -1);
+                    setIndex(i);
+                  }}
+                  className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                    i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/25 hover:bg-white/50'
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="font-display text-[10px] tabular-nums tracking-[0.12em] text-[#8e8e9a]">
+              {index + 1} / {images.length}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Title & Description directly below the carousel */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.08, ease: EASE_OUT }}
+        className="mt-10 max-w-3xl"
+      >
+        <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
+          {project.title}
+        </h1>
+        <p className="mt-5 text-[15.5px] leading-relaxed text-[#c6c6d0]">
+          {project.details}
+        </p>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 interface PortfolioViewsProps {
   section: PortfolioSection;
@@ -104,81 +314,86 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
     >
       <AnimatePresence mode="wait">
         <motion.main
-          key={`${section}-${lang}`}
+          key={`${section}-${lang}-${selectedProjectId ?? 'list'}`}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.28, ease: EASE_OUT }}
           className="w-full flex-1"
         >
-          {section === 'projects' && (
-            <div className="w-full">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.36, ease: EASE_OUT }}
-              >
-                <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
-                  {t.projects.title}
-                </h1>
-                <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
-                  {t.projects.subtitle}
-                </p>
-              </motion.div>
+          {section === 'projects' &&
+            (selectedProject ? (
+              <ProjectDetailView
+                project={selectedProject}
+                lang={lang}
+                onClose={() => setSelectedProjectId(null)}
+              />
+            ) : (
+              <div className="w-full">
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.36, ease: EASE_OUT }}
+                >
+                  <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
+                    {t.projects.title}
+                  </h1>
+                  <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
+                    {t.projects.subtitle}
+                  </p>
+                </motion.div>
 
-              <div className="mt-12 grid w-full gap-6 md:grid-cols-3">
-                {t.projects.items.map((project, idx) => (
-                  <motion.button
-                    key={project.id}
-                    type="button"
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.42, delay: 0.05 + idx * 0.06, ease: EASE_OUT }}
-                    onClick={() => setSelectedProjectId(project.id)}
-                    className="group flex flex-col justify-between rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]/85 p-6 text-left backdrop-blur-sm transition-all duration-200 hover:border-[#4b4b59] hover:bg-[#0f0f14] cursor-pointer"
-                  >
-                    <div>
-                      <div className="flex h-40 items-center justify-center border-b border-[#18181f] pb-6">
-                        {project.visual === 'shield' && (
-                          <img
-                            src={grailShieldUrl}
-                            alt="Grail OS"
-                            className="h-32 w-auto opacity-90 transition-transform duration-300 group-hover:scale-105"
-                          />
-                        )}
-                        {project.visual === 'neuro' && (
-                          <div className="transition-transform duration-300 group-hover:scale-105">
-                            <NeuroMiniSvg />
-                          </div>
-                        )}
-                        {project.visual === 'monolith' && (
-                          <span className="font-display text-lg font-bold tracking-[0.16em] text-white/90 pl-[0.16em] transition-opacity group-hover:opacity-100">
-                            5600px
-                          </span>
-                        )}
-                      </div>
+                <div className="mt-12 grid w-full gap-6 md:grid-cols-2">
+                  {t.projects.items.map((project, idx) => {
+                    const previewUrl = getProjectPreviewUrl(project.folder);
+                    return (
+                      <motion.article
+                        key={project.id}
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.42, delay: 0.05 + idx * 0.06, ease: EASE_OUT }}
+                        onClick={() => setSelectedProjectId(project.id)}
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]/85 text-left backdrop-blur-sm transition-colors duration-200 hover:border-[#4b4b59] hover:bg-[#0f0f14] cursor-pointer"
+                      >
+                        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#07070a]">
+                          {previewUrl ? (
+                            <img
+                              src={previewUrl}
+                              alt={project.title}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center">
+                              <ProjectFallbackVisual visual={project.visual} />
+                            </div>
+                          )}
+                        </div>
 
-                      <div className="mt-5 flex items-baseline justify-between gap-3">
-                        <h2 className="font-display text-base font-bold text-white">{project.title}</h2>
-                        <span className="font-sans text-xs tabular-nums text-[#7b7b88]">
-                          {project.year}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-xs text-[#8e8e9a]">{project.domain}</p>
-                      <p className="mt-4 text-sm leading-relaxed text-[#c6c6d0]">
-                        {project.summary}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-[#18181f] pt-4 text-xs text-[#8e8e9a]">
-                      <span className="truncate">{project.stack}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#d0d0d8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
-                  </motion.button>
-                ))}
+                        <div className="flex flex-1 flex-col items-start p-6">
+                          <h2 className="font-display text-lg font-bold text-white">
+                            {project.title}
+                          </h2>
+                          <p className="mt-3 text-sm leading-relaxed text-[#c6c6d0]">
+                            {project.summary}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedProjectId(project.id);
+                            }}
+                            className="glass-btn mt-5 inline-flex h-9 items-center gap-2 px-4 text-[10px]"
+                          >
+                            {t.projects.openProject}
+                            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </button>
+                        </div>
+                      </motion.article>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            ))}
 
           {section === 'stack' && (
             <div className="w-full">
@@ -374,51 +589,6 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
             </div>
           )}
         </motion.main>
-      </AnimatePresence>
-
-      {/* Smooth project detail overlay */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={() => setSelectedProjectId(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.97 }}
-              transition={{ duration: 0.28, ease: EASE_OUT }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-xl rounded-2xl border border-[#2a2a33] bg-[#0d0d0f] p-8"
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedProjectId(null)}
-                aria-label={t.projects.closeAria}
-                className="absolute right-5 top-5 rounded-full p-1.5 text-[#8e8e9a] transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-
-              <p className="font-sans text-xs tabular-nums text-[#8e8e9a]">
-                {selectedProject.year} · {selectedProject.domain}
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold text-white">
-                {selectedProject.title}
-              </h2>
-              <p className="mt-4 text-[15px] leading-relaxed text-[#d0d0d8]">
-                {selectedProject.details}
-              </p>
-              <p className="mt-6 border-t border-[#1e1e26] pt-4 font-sans text-xs text-[#9e9eaa]">
-                {selectedProject.stack}
-              </p>
-            </motion.div>
-          </motion.div>
-        )}
       </AnimatePresence>
     </motion.div>
   );
