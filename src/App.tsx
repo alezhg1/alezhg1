@@ -147,7 +147,7 @@ export default function App() {
             </div>
 
             {/* Mobile unified navigation row */}
-            <div className="mt-3 flex w-full justify-center overflow-x-auto pb-1 md:hidden">
+            <div className="mt-2.5 flex w-full justify-center overflow-x-auto py-1.5 md:hidden">
               <LiquidGlassBar
                 items={MENU_ITEMS}
                 activeId={activeSection}
