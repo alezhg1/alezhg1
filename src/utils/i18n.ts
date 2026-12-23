@@ -2,11 +2,11 @@ export type Lang = 'ru' | 'en';
 
 export interface ProjectTranslation {
   id: string;
-  folder: 'grail' | 'pshyholohist' | 'gargantua' | 'void';
+  folder: string;
   title: string;
   summary: string;
   details: string;
-  visual: 'shield' | 'neuro' | 'gargantua' | 'void';
+  visual: 'gargantua' | 'neuro' | 'achievements' | 'shield' | 'apathy';
 }
 
 export interface StackGroupTranslation {
@@ -86,44 +86,54 @@ export const COPY: Record<Lang, SiteCopy> = {
       nextImage: 'Следующее изображение',
       items: [
         {
-          id: 'grail-os',
-          folder: 'grail',
-          title: 'Grail OS',
+          id: 'gargantua',
+          folder: 'gargantua',
+          title: 'Gargantua',
           summary:
-            'Минималистичная защищённая рабочая среда с локальным шифрованием и строгой изоляцией сессий.',
+            'Интерактивная численная симуляция вращающейся чёрной дыры в метрике Керра на WebGL 2.0 / GLSL с обратной трассировкой нулевых геодезических и релятивистским аккреционным диском.',
           details:
-            'Проект построен вокруг идеи нулевого визуального шума: быстрый доступ к защищённым рабочим пространствам, журналу событий и аппаратной верификации. Интерфейс полностью монохромный, рассчитан на длительную фокусированную работу без отвлекающих акцентов.',
-          visual: 'shield',
+            'Интерактивная численная симуляция вращающейся чёрной дыры в метрике Керра на WebGL 2.0 / GLSL с обратной трассировкой нулевых геодезических и релятивистским аккреционным диском.',
+          visual: 'gargantua',
         },
         {
           id: 'psycholog',
           folder: 'pshyholohist',
           title: 'ПСИХОЛОГ',
           summary:
-            'Интерактивный граф связей для анализа мыслей, паттернов поведения и личной рефлексии.',
+            'Автономное локальное веб-приложение для ведения базы знаний, бесконечных досок, 3D-графа связей, календаря привычек и криптографически защищённого хранилища данных без сторонних серверов.',
           details:
-            'Вдохновлён представлением графов знаний в Obsidian. Узлы отражают повторяющиеся темы и состояния, а рёбра визуализируют смысловые переходы и частоту взаимосвязей. Включает быстрый поиск, фильтрацию по периодам и локальное хранение данных.',
+            'Автономное локальное веб-приложение для ведения базы знаний, бесконечных досок, 3D-графа связей, календаря привычек и криптографически защищённого хранилища данных без сторонних серверов.',
           visual: 'neuro',
         },
         {
-          id: 'gargantua',
-          folder: 'gargantua',
-          title: 'Gargantua',
+          id: 'my-achievements',
+          folder: 'my_achievements',
+          title: 'Мои достижения',
           summary:
-            'Интерактивная визуализация чёрной дыры с гравитационным линзированием и аккреционным диском.',
+            'Веб-система на Django с ролевой моделью доступа (ученики, учителя, администраторы), аналитикой прогресса по классам, кастомной админ-панелью и интеграцией с Telegram-ботом.',
           details:
-            'Исследовательский проект в области численного моделирования и процедурной графики. Подробное описание и технические детали будут дополнены вместе с материалами проекта.',
-          visual: 'gargantua',
+            'Веб-система на Django с ролевой моделью доступа (ученики, учителя, администраторы), аналитикой прогресса по классам, кастомной админ-панелью и интеграцией с Telegram-ботом.',
+          visual: 'achievements',
         },
         {
-          id: 'void',
-          folder: 'void',
-          title: 'Void',
+          id: 'grail-os',
+          folder: 'grail',
+          title: 'Grail OS',
           summary:
-            'Минималистичная экспериментальная система, сфокусированная на скорости, тишине и чистой архитектуре.',
+            'Минималистичная операционная система на базе ядра Linux 6.12.5 и кастомного Wayland-композитора на Rust, работающая целиком в оперативной памяти с акцентом на приватность и защиту от утечек.',
           details:
-            'Экспериментальный проект с акцентом на минимальный оверхед и предсказуемое поведение системы. Подробное описание и технические детали будут дополнены позже.',
-          visual: 'void',
+            'Минималистичная операционная система на базе ядра Linux 6.12.5 и кастомного Wayland-композитора на Rust, работающая целиком в оперативной памяти с акцентом на приватность и защиту от утечек.',
+          visual: 'shield',
+        },
+        {
+          id: 'apathy-mod',
+          folder: 'apathy_mod',
+          title: 'apathy_mod',
+          summary:
+            'Асинхронный наблюдатель и локальный архиватор личных чатов Telegram на Python и SQLite с отслеживанием истории правок, уведомлениями об удалённых сообщениях и фильтрацией медиа.',
+          details:
+            'Асинхронный наблюдатель и локальный архиватор личных чатов Telegram на Python и SQLite с отслеживанием истории правок, уведомлениями об удалённых сообщениях и фильтрацией медиа.',
+          visual: 'apathy',
         },
       ],
     },
@@ -210,44 +220,54 @@ export const COPY: Record<Lang, SiteCopy> = {
       nextImage: 'Next image',
       items: [
         {
-          id: 'grail-os',
-          folder: 'grail',
-          title: 'Grail OS',
+          id: 'gargantua',
+          folder: 'gargantua',
+          title: 'Gargantua',
           summary:
-            'Minimalist security-hardened workspace with local encryption and strict session isolation.',
+            'Interactive numerical simulation of a rotating Kerr black hole in WebGL 2.0 / GLSL with backward null-geodesic ray tracing and a relativistic accretion disk.',
           details:
-            'Built around zero visual noise: rapid access to isolated workspaces, audit logs, and hardware verification. The strictly monochrome interface is designed for sustained focused work without distracting accents.',
-          visual: 'shield',
+            'Interactive numerical simulation of a rotating Kerr black hole in WebGL 2.0 / GLSL with backward null-geodesic ray tracing and a relativistic accretion disk.',
+          visual: 'gargantua',
         },
         {
           id: 'psycholog',
           folder: 'pshyholohist',
           title: 'PSYCHOLOG',
           summary:
-            'Interactive relationship graph for analyzing thoughts, behavioral patterns, and personal reflection.',
+            'Offline-first local web application featuring a knowledge base, infinite canvases, a 3D relationship graph, a habit calendar, and a cryptographically protected vault without third-party servers.',
           details:
-            'Inspired by knowledge graphs in Obsidian. Nodes represent recurring themes and states, while edges map semantic transitions and connection frequency. Includes fast search, period filtering, and local-first storage.',
+            'Offline-first local web application featuring a knowledge base, infinite canvases, a 3D relationship graph, a habit calendar, and a cryptographically protected vault without third-party servers.',
           visual: 'neuro',
         },
         {
-          id: 'gargantua',
-          folder: 'gargantua',
-          title: 'Gargantua',
+          id: 'my-achievements',
+          folder: 'my_achievements',
+          title: 'My Achievements',
           summary:
-            'Interactive black hole visualization featuring gravitational lensing and an accretion disk.',
+            'Django web platform with role-based access control (students, teachers, administrators), class-level progress analytics, a custom admin panel, and Telegram bot integration.',
           details:
-            'A research project exploring numerical simulation and procedural graphics. Extended write-up and technical details will be added alongside project media.',
-          visual: 'gargantua',
+            'Django web platform with role-based access control (students, teachers, administrators), class-level progress analytics, a custom admin panel, and Telegram bot integration.',
+          visual: 'achievements',
         },
         {
-          id: 'void',
-          folder: 'void',
-          title: 'Void',
+          id: 'grail-os',
+          folder: 'grail',
+          title: 'Grail OS',
           summary:
-            'Minimalist experimental system focused on speed, quiet precision, and clean architecture.',
+            'Minimalist operating system built on Linux kernel 6.12.5 and a custom Wayland compositor in Rust, running entirely in RAM with a focus on privacy and leak prevention.',
           details:
-            'An experimental project emphasizing minimal overhead and predictable system behavior. Extended write-up and technical details will be added later.',
-          visual: 'void',
+            'Minimalist operating system built on Linux kernel 6.12.5 and a custom Wayland compositor in Rust, running entirely in RAM with a focus on privacy and leak prevention.',
+          visual: 'shield',
+        },
+        {
+          id: 'apathy-mod',
+          folder: 'apathy_mod',
+          title: 'apathy_mod',
+          summary:
+            'Asynchronous watcher and local archiver for private Telegram chats in Python and SQLite with edit-history tracking, deleted-message alerts, and media filtering.',
+          details:
+            'Asynchronous watcher and local archiver for private Telegram chats in Python and SQLite with edit-history tracking, deleted-message alerts, and media filtering.',
+          visual: 'apathy',
         },
       ],
     },

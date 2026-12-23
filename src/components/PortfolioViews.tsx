@@ -112,11 +112,25 @@ function ProjectFallbackVisual({ visual }: { visual: ProjectTranslation['visual'
       </svg>
     );
   }
+  if (visual === 'achievements') {
+    return (
+      <svg viewBox="0 0 180 100" className="h-24 w-auto opacity-85 transition-transform duration-300 group-hover:scale-105" fill="none" aria-hidden="true">
+        <line x1="28" y1="80" x2="152" y2="80" stroke="#4A4A55" strokeWidth="0.9" />
+        <rect x="42" y="56" width="16" height="24" rx="2" stroke="#8E8E9A" strokeWidth="1" />
+        <rect x="70" y="42" width="16" height="38" rx="2" stroke="#B2B2BE" strokeWidth="1" />
+        <rect x="98" y="30" width="16" height="50" rx="2" stroke="#D0D0D8" strokeWidth="1" />
+        <rect x="126" y="18" width="16" height="62" rx="2" stroke="#FFFFFF" strokeWidth="1.1" />
+        <path d="M50 48 L78 34 L106 23 L134 11" stroke="#FFFFFF" strokeWidth="0.9" strokeOpacity="0.55" />
+      </svg>
+    );
+  }
   return (
-    <svg viewBox="0 0 160 110" className="h-24 w-auto opacity-80 transition-transform duration-300 group-hover:scale-105" fill="none" aria-hidden="true">
-      <circle cx="80" cy="55" r="34" stroke="#4A4A55" strokeWidth="0.8" />
-      <circle cx="80" cy="55" r="20" stroke="#8E8E9A" strokeWidth="0.8" />
-      <circle cx="80" cy="55" r="3" fill="#FFFFFF" />
+    <svg viewBox="0 0 180 100" className="h-24 w-auto opacity-85 transition-transform duration-300 group-hover:scale-105" fill="none" aria-hidden="true">
+      <rect x="34" y="24" width="112" height="52" rx="10" stroke="#4A4A55" strokeWidth="0.9" />
+      <line x1="50" y1="42" x2="108" y2="42" stroke="#D0D0D8" strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="50" y1="54" x2="128" y2="54" stroke="#8E8E9A" strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="128" cy="42" r="3" fill="#FFFFFF" />
+      <path d="M56 76 L56 84 L68 76" stroke="#4A4A55" strokeWidth="0.9" />
     </svg>
   );
 }
@@ -343,7 +357,7 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
                   </p>
                 </motion.div>
 
-                <div className="mt-12 grid w-full gap-6 md:grid-cols-2">
+                <div className="mt-12 grid w-full gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {t.projects.items.map((project, idx) => {
                     const previewUrl = getProjectPreviewUrl(project.folder);
                     return (
