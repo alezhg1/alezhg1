@@ -3,6 +3,12 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  renderRouteHtml,
+  SEO_ROUTES,
+} from './vite-seo-pages';
 
 const DEFAULT_SITE_URL = 'https://alezhg1.github.io/';
 
@@ -27,7 +33,7 @@ export default defineConfig(({command}) => {
       react(),
       tailwindcss(),
       {
-        name: 'seo-site-url-sync',
+        name: 'seo-multi-page-generator',
         transformIndexHtml(html: string) {
           if (siteUrl === DEFAULT_SITE_URL) return html;
           return html.replaceAll(DEFAULT_SITE_URL, siteUrl);
@@ -35,14 +41,27 @@ export default defineConfig(({command}) => {
         closeBundle(error?: Error): void {
           if (error || command !== 'build') return;
           const distDir = path.resolve(__dirname, 'dist');
-          if (!fs.existsSync(distDir)) return;
+          const templatePath = path.join(distDir, 'index.html');
+          if (!fs.existsSync(templatePath)) return;
+
+          const templateHtml = fs.readFileSync(templatePath, 'utf8');
+
+          // Generate a real static HTML file for every route (HTTP 200 on GitHub Pages)
+          for (const route of SEO_ROUTES) {
+            const relDir = route.path.replace(/^\/+|\/+$/g, '');
+            const outDir = relDir ? path.join(distDir, relDir) : distDir;
+            fs.mkdirSync(outDir, {recursive: true});
+            const outHtml = renderRouteHtml(templateHtml, route, siteUrl, base);
+            fs.writeFileSync(path.join(outDir, 'index.html'), outHtml, 'utf8');
+          }
 
           const lastmod = new Date().toISOString().slice(0, 10);
-          const robotsContent = `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`;
-          const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${siteUrl}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`;
-
-          fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsContent, 'utf8');
-          fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapContent, 'utf8');
+          fs.writeFileSync(path.join(distDir, 'robots.txt'), buildRobotsTxt(siteUrl), 'utf8');
+          fs.writeFileSync(
+            path.join(distDir, 'sitemap.xml'),
+            buildSitemapXml(siteUrl, lastmod),
+            'utf8',
+          );
         },
       },
       {

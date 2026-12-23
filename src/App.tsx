@@ -4,7 +4,7 @@ import { IntroSandCanvas } from './components/IntroSandCanvas';
 import { LiquidGlassBar } from './components/LiquidGlassBar';
 import { PortfolioViews, type PortfolioSection } from './components/PortfolioViews';
 import { COPY, type Lang } from './utils/i18n';
-import { parseLocationHash, updateDocumentSeo } from './utils/seo';
+import { buildRoutePath, parseLocationRoute, updateDocumentSeo } from './utils/seo';
 
 type NavSection = 'home' | PortfolioSection;
 
@@ -26,8 +26,8 @@ function getInitialLang(): Lang {
 }
 
 export default function App() {
-  const [introDone, setIntroDone] = useState<boolean>(false);
-  const initialRoute = useMemo(() => parseLocationHash(), []);
+  const initialRoute = useMemo(() => parseLocationRoute(), []);
+  const [introDone, setIntroDone] = useState<boolean>(() => initialRoute.section !== null);
   const [activeSection, setActiveSection] = useState<PortfolioSection | null>(initialRoute.section);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(initialRoute.projectId);
   const [wordmarkSize, setWordmarkSize] = useState<number>(() => computeWordmarkFontSize());
@@ -38,13 +38,13 @@ export default function App() {
 
   const t = COPY[lang];
 
-  const menuItems = useMemo<Array<{ id: NavSection; label: string }>>(
+  const menuItems = useMemo<Array<{ id: NavSection; label: string; href: string }>>(
     () => [
-      { id: 'home', label: t.menu.home },
-      { id: 'projects', label: t.menu.projects },
-      { id: 'stack', label: t.menu.stack },
-      { id: 'achievements', label: t.menu.achievements },
-      { id: 'contact', label: t.menu.contact },
+      { id: 'home', label: t.menu.home, href: buildRoutePath(null) },
+      { id: 'projects', label: t.menu.projects, href: buildRoutePath('projects') },
+      { id: 'stack', label: t.menu.stack, href: buildRoutePath('stack') },
+      { id: 'achievements', label: t.menu.achievements, href: buildRoutePath('achievements') },
+      { id: 'contact', label: t.menu.contact, href: buildRoutePath('contact') },
     ],
     [t],
   );
@@ -55,29 +55,40 @@ export default function App() {
     const nextSection = id === 'home' ? null : id;
     setActiveSection(nextSection);
     setSelectedProjectId(null);
-    const nextHash = nextSection ? `#${nextSection}` : '#home';
-    if (window.location.hash !== nextHash) {
-      window.history.pushState(null, '', nextHash);
+    const nextPath = buildRoutePath(nextSection);
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState(null, '', nextPath);
     }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleSelectProject = useCallback((projectId: string | null) => {
     setSelectedProjectId(projectId);
-    const nextHash = projectId ? `#projects/${projectId}` : '#projects';
-    if (window.location.hash !== nextHash) {
-      window.history.pushState(null, '', nextHash);
+    const nextPath = buildRoutePath('projects', projectId);
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState(null, '', nextPath);
     }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   useEffect(() => {
-    const onHashChange = () => {
-      const parsed = parseLocationHash();
+    // Normalize legacy hash URLs (e.g. /#projects -> /projects/) without breaking history
+    if (window.location.hash && initialRoute.section !== null) {
+      window.history.replaceState(null, '', buildRoutePath(initialRoute.section, initialRoute.projectId));
+    }
+    const onRouteChange = () => {
+      const parsed = parseLocationRoute();
       setActiveSection(parsed.section);
       setSelectedProjectId(parsed.projectId);
+      if (parsed.section !== null) setIntroDone(true);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+    window.addEventListener('popstate', onRouteChange);
+    window.addEventListener('hashchange', onRouteChange);
+    return () => {
+      window.removeEventListener('popstate', onRouteChange);
+      window.removeEventListener('hashchange', onRouteChange);
+    };
+  }, [initialRoute]);
 
   useEffect(() => {
     updateDocumentSeo(lang, activeSection, selectedProjectId);
@@ -128,6 +139,7 @@ export default function App() {
       <IntroSandCanvas
         onComplete={handleIntroComplete}
         onWordmarkOpacity={handleWordmarkOpacity}
+        initialCompleted={initialRoute.section !== null}
         wordmarkFontSize={wordmarkSize}
       />
 
@@ -136,7 +148,7 @@ export default function App() {
         {introDone && (
           <motion.header
             key="top-bar"
-            initial={{ opacity: 0, y: -24 }}
+            initial={initialRoute.section !== null ? false : { opacity: 0, y: -24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
@@ -145,9 +157,14 @@ export default function App() {
             <div className="grid w-full grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
               {/* Zone 1: Brand wordmark (left column) */}
               <div className="flex items-center justify-start">
-                <button
-                  type="button"
-                  onClick={() => setActiveSection(null)}
+                <a
+                  href={buildRoutePath(null)}
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      handleSelectNav('home');
+                    }
+                  }}
                   className={`font-display text-sm font-extrabold tracking-[0.18em] text-white whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-300 ${
                     activeSection === null
                       ? 'opacity-70 hover:opacity-100'
@@ -155,7 +172,7 @@ export default function App() {
                   }`}
                 >
                   ALEZ
-                </button>
+                </a>
               </div>
 
               {/* Zone 2: Unified Liquid Glass navigation bar locked to exact 50% center (desktop) */}

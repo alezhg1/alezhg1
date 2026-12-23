@@ -10,6 +10,7 @@ import {
 export interface LiquidGlassBarItem<T extends string> {
   id: T;
   label: string;
+  href?: string;
 }
 
 export interface LiquidGlassBarProps<T extends string> {
@@ -113,7 +114,7 @@ export function LiquidGlassBar<T extends string>({
   const dropletRef = useRef<HTMLDivElement | null>(null);
   const sheenRef = useRef<HTMLDivElement | null>(null);
   const refractRef = useRef<HTMLDivElement | null>(null);
-  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const itemRefs = useRef<Array<HTMLElement | null>>([]);
   const rafRef = useRef<number>(0);
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -528,6 +529,42 @@ export function LiquidGlassBar<T extends string>({
       <div className="relative z-10 flex items-center">
         {items.map((item, idx) => {
           const isHighlighted = targetItemIndex === idx;
+          const itemClass = `relative rounded-full px-2.5 py-2 font-display text-[9.5px] font-medium tracking-[0.07em] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 focus-visible:outline-none sm:px-5 sm:text-[10px] sm:tracking-[0.1em] ${
+            isHighlighted ? 'text-white' : 'text-white/50 hover:text-white/90'
+          }`;
+          const handleFocus = () => {
+            physRef.current.isHovering = false;
+            setHoveredIndex(idx);
+            syncToItem(idx, false);
+          };
+          const handleBlur = () => {
+            setHoveredIndex(null);
+            syncToItem(activeIndex, false);
+          };
+
+          if (item.href) {
+            return (
+              <a
+                key={item.id}
+                ref={(el) => {
+                  itemRefs.current[idx] = el;
+                }}
+                href={item.href}
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                    e.preventDefault();
+                    onSelect(item.id);
+                  }
+                }}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+                className={itemClass}
+              >
+                {item.label}
+              </a>
+            );
+          }
+
           return (
             <button
               key={item.id}
@@ -536,18 +573,9 @@ export function LiquidGlassBar<T extends string>({
               }}
               type="button"
               onClick={() => onSelect(item.id)}
-              onFocus={() => {
-                physRef.current.isHovering = false;
-                setHoveredIndex(idx);
-                syncToItem(idx, false);
-              }}
-              onBlur={() => {
-                setHoveredIndex(null);
-                syncToItem(activeIndex, false);
-              }}
-              className={`relative rounded-full px-2.5 py-2 font-display text-[9.5px] font-medium tracking-[0.07em] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 focus-visible:outline-none sm:px-5 sm:text-[10px] sm:tracking-[0.1em] ${
-                isHighlighted ? 'text-white' : 'text-white/50 hover:text-white/90'
-              }`}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              className={itemClass}
             >
               {item.label}
             </button>

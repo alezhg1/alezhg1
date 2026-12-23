@@ -13,6 +13,7 @@ import {
 import projectAssets from 'virtual:project-assets';
 import grailShieldUrl from '../assets/grail-shield.svg';
 import { COPY, type Lang, type ProjectTranslation } from '../utils/i18n';
+import { buildRoutePath, getAppBasePath } from '../utils/seo';
 import { LiquidGlassButton } from './LiquidGlassButton';
 
 export type PortfolioSection = 'projects' | 'stack' | 'achievements' | 'contact';
@@ -20,7 +21,7 @@ export type PortfolioSection = 'projects' | 'stack' | 'achievements' | 'contact'
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 function buildAssetUrl(folder: string, filename: string): string {
-  return `${import.meta.env.BASE_URL}assets/project_assets/${folder}/${filename}`;
+  return `${getAppBasePath()}assets/project_assets/${folder}/${filename}`;
 }
 
 function getProjectPreviewUrl(folder: string): string | null {
@@ -214,14 +215,19 @@ function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
       transition={{ duration: 0.34, ease: EASE_OUT }}
       className="w-full"
     >
-      <button
-        type="button"
-        onClick={onClose}
+      <a
+        href={buildRoutePath('projects')}
+        onClick={(e) => {
+          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+            e.preventDefault();
+            onClose();
+          }
+        }}
         className="mb-8 inline-flex items-center gap-2 font-display text-[11px] font-medium tracking-[0.08em] text-[#9e9eaa] transition-colors duration-200 hover:text-white cursor-pointer"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         {t.backToProjects}
-      </button>
+      </a>
 
       {/* Adaptive photo block strictly above all description content */}
       {images.length > 0 ? (
@@ -448,17 +454,20 @@ export function PortfolioViews({
                           <p className="mt-3 text-sm leading-relaxed text-[#c6c6d0]">
                             {project.summary}
                           </p>
-                          <button
-                            type="button"
+                          <a
+                            href={buildRoutePath('projects', project.id)}
                             onClick={(e) => {
                               e.stopPropagation();
-                              onSelectProject(project.id);
+                              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                                e.preventDefault();
+                                onSelectProject(project.id);
+                              }
                             }}
                             className="glass-btn mt-5 inline-flex h-9 items-center gap-2 px-4 text-[10px]"
                           >
                             {t.projects.openProject}
                             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                          </button>
+                          </a>
                         </div>
                       </motion.article>
                     );
