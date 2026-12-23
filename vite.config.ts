@@ -4,6 +4,14 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const DEFAULT_SITE_URL = 'https://alezhg1.github.io/';
+
+function normalizeSiteUrl(raw?: string): string {
+  const trimmed = raw?.trim();
+  if (!trimmed) return DEFAULT_SITE_URL;
+  return `${trimmed.replace(/\/+$/, '')}/`;
+}
+
 export default defineConfig(({command}) => {
   const rawBase = process.env.VITE_BASE_PATH?.trim();
   const base = rawBase
@@ -11,12 +19,32 @@ export default defineConfig(({command}) => {
     : command === 'build'
       ? './'
       : '/';
+  const siteUrl = normalizeSiteUrl(process.env.VITE_SITE_URL);
 
   return {
     base,
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'seo-site-url-sync',
+        transformIndexHtml(html: string) {
+          if (siteUrl === DEFAULT_SITE_URL) return html;
+          return html.replaceAll(DEFAULT_SITE_URL, siteUrl);
+        },
+        closeBundle(error?: Error): void {
+          if (error || command !== 'build') return;
+          const distDir = path.resolve(__dirname, 'dist');
+          if (!fs.existsSync(distDir)) return;
+
+          const lastmod = new Date().toISOString().slice(0, 10);
+          const robotsContent = `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`;
+          const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${siteUrl}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`;
+
+          fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsContent, 'utf8');
+          fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapContent, 'utf8');
+        },
+      },
       {
         name: 'project-assets-manifest',
         resolveId(id: string) {

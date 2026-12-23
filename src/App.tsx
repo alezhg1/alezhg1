@@ -4,6 +4,7 @@ import { IntroSandCanvas } from './components/IntroSandCanvas';
 import { LiquidGlassBar } from './components/LiquidGlassBar';
 import { PortfolioViews, type PortfolioSection } from './components/PortfolioViews';
 import { COPY, type Lang } from './utils/i18n';
+import { parseLocationHash, updateDocumentSeo } from './utils/seo';
 
 type NavSection = 'home' | PortfolioSection;
 
@@ -26,7 +27,9 @@ function getInitialLang(): Lang {
 
 export default function App() {
   const [introDone, setIntroDone] = useState<boolean>(false);
-  const [activeSection, setActiveSection] = useState<PortfolioSection | null>(null);
+  const initialRoute = useMemo(() => parseLocationHash(), []);
+  const [activeSection, setActiveSection] = useState<PortfolioSection | null>(initialRoute.section);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(initialRoute.projectId);
   const [wordmarkSize, setWordmarkSize] = useState<number>(() => computeWordmarkFontSize());
   const [lang, setLang] = useState<Lang>(getInitialLang);
 
@@ -49,17 +52,41 @@ export default function App() {
   const activeNavId: NavSection = activeSection ?? 'home';
 
   const handleSelectNav = (id: NavSection) => {
-    setActiveSection(id === 'home' ? null : id);
+    const nextSection = id === 'home' ? null : id;
+    setActiveSection(nextSection);
+    setSelectedProjectId(null);
+    const nextHash = nextSection ? `#${nextSection}` : '#home';
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
   };
 
+  const handleSelectProject = useCallback((projectId: string | null) => {
+    setSelectedProjectId(projectId);
+    const nextHash = projectId ? `#projects/${projectId}` : '#projects';
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+  }, []);
+
   useEffect(() => {
-    document.documentElement.lang = lang;
+    const onHashChange = () => {
+      const parsed = parseLocationHash();
+      setActiveSection(parsed.section);
+      setSelectedProjectId(parsed.projectId);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    updateDocumentSeo(lang, activeSection, selectedProjectId);
     try {
       localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
       // ignore storage restrictions
     }
-  }, [lang]);
+  }, [lang, activeSection, selectedProjectId]);
 
   useEffect(() => {
     const onResize = () => setWordmarkSize(computeWordmarkFontSize());
@@ -207,6 +234,7 @@ export default function App() {
               className="relative z-10 select-none font-display font-extrabold text-white transition-transform duration-500"
             >
               ALEZ
+              <span className="sr-only"> — Systems &amp; AI Engineer (alezhg1)</span>
             </h1>
 
             {/* Bio statement positioned smoothly below ALEZ without shifting the wordmark center */}
@@ -227,7 +255,12 @@ export default function App() {
             </AnimatePresence>
           </motion.main>
         ) : (
-          <PortfolioViews section={activeSection} lang={lang} />
+          <PortfolioViews
+            section={activeSection}
+            lang={lang}
+            selectedProjectId={selectedProjectId}
+            onSelectProject={handleSelectProject}
+          />
         )}
       </AnimatePresence>
     </div>

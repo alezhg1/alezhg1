@@ -86,12 +86,22 @@ function NeuroMiniSvg() {
   );
 }
 
-function ProjectFallbackVisual({ visual }: { visual: ProjectTranslation['visual'] }) {
+function ProjectFallbackVisual({
+  visual,
+  lang,
+}: {
+  visual: ProjectTranslation['visual'];
+  lang: Lang;
+}) {
   if (visual === 'shield') {
     return (
       <img
         src={grailShieldUrl}
-        alt="Grail OS"
+        alt={
+          lang === 'ru'
+            ? 'Grail OS — эмблема операционной системы'
+            : 'Grail OS — operating system emblem'
+        }
         className="h-32 w-auto opacity-85 transition-transform duration-300 group-hover:scale-105"
       />
     );
@@ -224,12 +234,12 @@ function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.36, delay: Math.min(i * 0.05, 0.25), ease: EASE_OUT }}
               onClick={() => setLightboxIndex(i)}
-              aria-label={`${project.title} — ${i + 1}`}
+              aria-label={`${project.title} — ${t.screenshotAlt} ${i + 1}`}
               className={`group relative w-full overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d] text-left transition-colors duration-200 hover:border-[#4b4b59] cursor-zoom-in ${getGalleryItemClass(images.length, i)}`}
             >
               <img
                 src={src}
-                alt={`${project.title} — ${i + 1}`}
+                alt={`${project.title} — ${t.screenshotAlt} ${i + 1}`}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
             </motion.button>
@@ -237,7 +247,7 @@ function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
         </div>
       ) : (
         <div className="flex aspect-[16/9] max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]">
-          <ProjectFallbackVisual visual={project.visual} />
+          <ProjectFallbackVisual visual={project.visual} lang={lang} />
         </div>
       )}
 
@@ -248,9 +258,10 @@ function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
         transition={{ duration: 0.4, delay: 0.08, ease: EASE_OUT }}
         className="mt-10 max-w-3xl"
       >
-        <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
+        <h2 className="sr-only">{t.title}</h2>
+        <h3 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
           {project.title}
-        </h1>
+        </h3>
         <p className="mt-5 text-[15.5px] leading-relaxed text-[#c6c6d0]">
           {project.details}
         </p>
@@ -310,7 +321,7 @@ function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
             <motion.img
               key={images[lightboxIndex]}
               src={images[lightboxIndex]}
-              alt={`${project.title} — ${lightboxIndex + 1}`}
+              alt={`${project.title} — ${t.screenshotAlt} ${lightboxIndex + 1}`}
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
@@ -328,20 +339,22 @@ function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
 interface PortfolioViewsProps {
   section: PortfolioSection;
   lang: Lang;
+  selectedProjectId: string | null;
+  onSelectProject: (projectId: string | null) => void;
 }
 
-export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+export function PortfolioViews({
+  section,
+  lang,
+  selectedProjectId,
+  onSelectProject,
+}: PortfolioViewsProps) {
   const [copiedKey, setCopiedKey] = useState<'email' | 'telegram' | 'github' | null>(null);
 
   const t = COPY[lang];
   const selectedProject: ProjectTranslation | null = selectedProjectId
     ? t.projects.items.find((p) => p.id === selectedProjectId) ?? null
     : null;
-
-  useEffect(() => {
-    setSelectedProjectId(null);
-  }, [section]);
 
   const email = 'azimovroon@gmail.com';
   const telegramHandle = '@newzellandtg';
@@ -378,12 +391,14 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
           transition={{ duration: 0.28, ease: EASE_OUT }}
           className="w-full flex-1"
         >
+          <h1 className="sr-only">ALEZ — Systems &amp; AI Engineer (alezhg1)</h1>
+
           {section === 'projects' &&
             (selectedProject ? (
               <ProjectDetailView
                 project={selectedProject}
                 lang={lang}
-                onClose={() => setSelectedProjectId(null)}
+                onClose={() => onSelectProject(null)}
               />
             ) : (
               <div className="w-full">
@@ -392,9 +407,9 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.36, ease: EASE_OUT }}
                 >
-                  <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
+                  <h2 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
                     {t.projects.title}
-                  </h1>
+                  </h2>
                   <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
                     {t.projects.subtitle}
                   </p>
@@ -409,27 +424,27 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
                         initial={{ opacity: 0, y: 18 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.42, delay: 0.05 + idx * 0.06, ease: EASE_OUT }}
-                        onClick={() => setSelectedProjectId(project.id)}
+                        onClick={() => onSelectProject(project.id)}
                         className="group flex flex-col overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]/85 text-left backdrop-blur-sm transition-colors duration-200 hover:border-[#4b4b59] hover:bg-[#0f0f14] cursor-pointer"
                       >
                         <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#07070a]">
                           {previewUrl ? (
                             <img
                               src={previewUrl}
-                              alt={project.title}
+                              alt={`${project.title} — ${t.projects.previewAlt}`}
                               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                             />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center">
-                              <ProjectFallbackVisual visual={project.visual} />
+                              <ProjectFallbackVisual visual={project.visual} lang={lang} />
                             </div>
                           )}
                         </div>
 
                         <div className="flex flex-1 flex-col items-start p-6">
-                          <h2 className="font-display text-lg font-bold text-white">
+                          <h3 className="font-display text-lg font-bold text-white">
                             {project.title}
-                          </h2>
+                          </h3>
                           <p className="mt-3 text-sm leading-relaxed text-[#c6c6d0]">
                             {project.summary}
                           </p>
@@ -437,7 +452,7 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedProjectId(project.id);
+                              onSelectProject(project.id);
                             }}
                             className="glass-btn mt-5 inline-flex h-9 items-center gap-2 px-4 text-[10px]"
                           >
@@ -459,9 +474,9 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.36, ease: EASE_OUT }}
               >
-                <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
+                <h2 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
                   {t.stack.title}
-                </h1>
+                </h2>
                 <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
                   {t.stack.subtitle}
                 </p>
@@ -476,7 +491,7 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
                     transition={{ duration: 0.38, delay: 0.04 + idx * 0.05, ease: EASE_OUT }}
                     className="grid gap-3 py-7 md:grid-cols-[320px_1fr] md:items-baseline"
                   >
-                    <h2 className="font-display text-xs font-semibold text-white">{group.title}</h2>
+                    <h3 className="font-display text-xs font-semibold text-white">{group.title}</h3>
                     <p className="font-sans text-sm leading-relaxed text-[#b2b2be]">
                       {group.items}
                     </p>
@@ -493,9 +508,9 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.36, ease: EASE_OUT }}
               >
-                <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
+                <h2 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
                   {t.achievements.title}
-                </h1>
+                </h2>
                 <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
                   {t.achievements.subtitle}
                 </p>
@@ -514,7 +529,7 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
                       {item.year}
                     </span>
                     <div>
-                      <h2 className="text-base font-medium text-white">{item.title}</h2>
+                      <h3 className="text-base font-medium text-white">{item.title}</h3>
                       <p className="mt-1.5 text-sm text-[#9e9eaa]">{item.context}</p>
                     </div>
                   </motion.div>
@@ -530,9 +545,9 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.38, ease: EASE_OUT }}
               >
-                <h1 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
+                <h2 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
                   {t.contact.title}
-                </h1>
+                </h2>
                 <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
                   {t.contact.bio}
                 </p>

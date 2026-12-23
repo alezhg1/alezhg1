@@ -34,6 +34,7 @@ jobs:
       - name: Build production bundle
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          VITE_SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: bun run build
 
       - name: Upload Pages artifact
