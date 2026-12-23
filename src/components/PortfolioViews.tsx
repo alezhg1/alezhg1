@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Copy,
   Mail,
+  X,
 } from 'lucide-react';
 import projectAssets from 'virtual:project-assets';
 import grailShieldUrl from '../assets/grail-shield.svg';
@@ -141,40 +142,58 @@ interface ProjectDetailViewProps {
   onClose: () => void;
 }
 
+function getGalleryGridClass(count: number): string {
+  if (count <= 1) return 'grid-cols-1';
+  if (count === 5) return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-6';
+  if (count >= 6) return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+  return 'grid-cols-1 sm:grid-cols-2';
+}
+
+function getGalleryItemClass(count: number, index: number): string {
+  if (count <= 1) return 'aspect-[16/9] max-h-[68vh]';
+  if (count === 3 && index === 0) return 'sm:col-span-2 aspect-[16/10] sm:aspect-[21/9]';
+  if (count === 5) {
+    if (index < 2) return 'lg:col-span-3 aspect-[16/10]';
+    if (index === 4) return 'sm:col-span-2 lg:col-span-2 aspect-[16/10] sm:aspect-[21/9] lg:aspect-[16/10]';
+    return 'lg:col-span-2 aspect-[16/10]';
+  }
+  return 'aspect-[16/10]';
+}
+
 function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
   const t = COPY[lang].projects;
   const images = getProjectGalleryUrls(project.folder);
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    setIndex(0);
-    setDirection(1);
+    setLightboxIndex(null);
   }, [project.id]);
 
   const hasMultiple = images.length > 1;
+  const isLightboxOpen = lightboxIndex !== null;
 
   const goPrev = () => {
     if (!hasMultiple) return;
-    setDirection(-1);
-    setIndex((prev) => (prev - 1 + images.length) % images.length);
+    setLightboxIndex((prev) => (prev === null ? null : (prev - 1 + images.length) % images.length));
   };
 
   const goNext = () => {
     if (!hasMultiple) return;
-    setDirection(1);
-    setIndex((prev) => (prev + 1) % images.length);
+    setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % images.length));
   };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (hasMultiple && e.key === 'ArrowLeft') goPrev();
-      if (hasMultiple && e.key === 'ArrowRight') goNext();
+      if (e.key === 'Escape') {
+        if (isLightboxOpen) setLightboxIndex(null);
+        else onClose();
+      }
+      if (isLightboxOpen && hasMultiple && e.key === 'ArrowLeft') goPrev();
+      if (isLightboxOpen && hasMultiple && e.key === 'ArrowRight') goNext();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [hasMultiple, images.length]);
+  }, [isLightboxOpen, hasMultiple, images.length]);
 
   return (
     <motion.div
@@ -194,77 +213,35 @@ function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
         {t.backToProjects}
       </button>
 
-      {/* Image carousel strictly above all description content */}
-      <div className="relative w-full overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]">
-        <div className="relative aspect-[16/9] w-full max-h-[68vh] overflow-hidden">
-          {images.length > 0 ? (
-            <AnimatePresence mode="wait" initial={false} custom={direction}>
-              <motion.img
-                key={images[index]}
-                src={images[index]}
-                alt={`${project.title} — ${index + 1}`}
-                custom={direction}
-                initial={{ opacity: 0, x: direction * 28 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -direction * 28 }}
-                transition={{ duration: 0.3, ease: EASE_OUT }}
-                className="h-full w-full object-cover"
+      {/* Adaptive photo block strictly above all description content */}
+      {images.length > 0 ? (
+        <div className={`grid w-full gap-3 ${getGalleryGridClass(images.length)}`}>
+          {images.map((src, i) => (
+            <motion.button
+              key={src}
+              type="button"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.36, delay: Math.min(i * 0.05, 0.25), ease: EASE_OUT }}
+              onClick={() => setLightboxIndex(i)}
+              aria-label={`${project.title} — ${i + 1}`}
+              className={`group relative w-full overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d] text-left transition-colors duration-200 hover:border-[#4b4b59] cursor-zoom-in ${getGalleryItemClass(images.length, i)}`}
+            >
+              <img
+                src={src}
+                alt={`${project.title} — ${i + 1}`}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
-            </AnimatePresence>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <ProjectFallbackVisual visual={project.visual} />
-            </div>
-          )}
-
-          {hasMultiple && (
-            <>
-              <button
-                type="button"
-                onClick={goPrev}
-                aria-label={t.prevImage}
-                className="glass-btn absolute left-4 top-1/2 h-10 w-10 -translate-y-1/2 !p-0"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={goNext}
-                aria-label={t.nextImage}
-                className="glass-btn absolute right-4 top-1/2 h-10 w-10 -translate-y-1/2 !p-0"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </>
-          )}
+            </motion.button>
+          ))}
         </div>
+      ) : (
+        <div className="flex aspect-[16/9] max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]">
+          <ProjectFallbackVisual visual={project.visual} />
+        </div>
+      )}
 
-        {hasMultiple && (
-          <div className="flex items-center justify-between border-t border-[#18181f] px-5 py-3">
-            <div className="flex items-center gap-2">
-              {images.map((src, i) => (
-                <button
-                  key={src}
-                  type="button"
-                  aria-label={`${i + 1} / ${images.length}`}
-                  onClick={() => {
-                    setDirection(i >= index ? 1 : -1);
-                    setIndex(i);
-                  }}
-                  className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
-                    i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/25 hover:bg-white/50'
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="font-display text-[10px] tabular-nums tracking-[0.12em] text-[#8e8e9a]">
-              {index + 1} / {images.length}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Title & Description directly below the carousel */}
+      {/* Title & Description directly below the photo block */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -278,6 +255,72 @@ function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
           {project.details}
         </p>
       </motion.div>
+
+      {/* Fullscreen lightbox on photo click */}
+      <AnimatePresence>
+        {isLightboxOpen && lightboxIndex !== null && (
+          <motion.div
+            key="project-lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#050507]/92 p-6 backdrop-blur-md md:p-10"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(null)}
+              aria-label={t.closeImage}
+              className="glass-btn fixed right-5 top-5 z-10 h-10 w-10 !p-0"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {hasMultiple && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goPrev();
+                  }}
+                  aria-label={t.prevImage}
+                  className="glass-btn fixed left-5 top-1/2 z-10 h-10 w-10 -translate-y-1/2 !p-0"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goNext();
+                  }}
+                  aria-label={t.nextImage}
+                  className="glass-btn fixed right-5 top-1/2 z-10 h-10 w-10 -translate-y-1/2 !p-0"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                <span className="fixed bottom-6 left-1/2 -translate-x-1/2 font-display text-[11px] tabular-nums tracking-[0.14em] text-[#a6a6b2]">
+                  {lightboxIndex + 1} / {images.length}
+                </span>
+              </>
+            )}
+
+            <motion.img
+              key={images[lightboxIndex]}
+              src={images[lightboxIndex]}
+              alt={`${project.title} — ${lightboxIndex + 1}`}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[84vh] max-w-[92vw] rounded-2xl border border-[#23232c] bg-[#0a0a0d] object-contain"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

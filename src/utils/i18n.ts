@@ -38,6 +38,7 @@ export interface SiteCopy {
     backToProjects: string;
     prevImage: string;
     nextImage: string;
+    closeImage: string;
     items: ProjectTranslation[];
   };
   stack: {
@@ -84,6 +85,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       backToProjects: 'К проектам',
       prevImage: 'Предыдущее изображение',
       nextImage: 'Следующее изображение',
+      closeImage: 'Закрыть',
       items: [
         {
           id: 'gargantua',
@@ -218,6 +220,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       backToProjects: 'Back to projects',
       prevImage: 'Previous image',
       nextImage: 'Next image',
+      closeImage: 'Close',
       items: [
         {
           id: 'gargantua',
