@@ -77,8 +77,8 @@ export function PortfolioViews({ section, lang }: PortfolioViewsProps) {
   }, [section]);
 
   const email = 'azimovroon@gmail.com';
-  const telegramHandle = '@newzelland';
-  const telegramUrl = 'https://t.me/newzelland';
+  const telegramHandle = '@newzellandtg';
+  const telegramUrl = 'https://t.me/newzellandtg';
   const githubUrl = 'https://github.com/alezhg1';
 
   const handleCopy = async (key: 'email' | 'telegram' | 'github', value: string) => {

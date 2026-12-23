@@ -7,6 +7,8 @@ import { LiquidGlassButton } from './components/LiquidGlassButton';
 import { PortfolioViews, type PortfolioSection } from './components/PortfolioViews';
 import { COPY, type Lang } from './utils/i18n';
 
+type NavSection = 'home' | PortfolioSection;
+
 const LANG_STORAGE_KEY = 'alez-lang';
 
 function computeWordmarkFontSize(): number {
@@ -26,7 +28,6 @@ function getInitialLang(): Lang {
 
 export default function App() {
   const [introDone, setIntroDone] = useState<boolean>(false);
-  const [replayToken, setReplayToken] = useState(0);
   const [activeSection, setActiveSection] = useState<PortfolioSection | null>(null);
   const [wordmarkSize, setWordmarkSize] = useState<number>(() => computeWordmarkFontSize());
   const [lang, setLang] = useState<Lang>(getInitialLang);
@@ -36,8 +37,9 @@ export default function App() {
 
   const t = COPY[lang];
 
-  const menuItems = useMemo<Array<{ id: PortfolioSection; label: string }>>(
+  const menuItems = useMemo<Array<{ id: NavSection; label: string }>>(
     () => [
+      { id: 'home', label: t.menu.home },
       { id: 'projects', label: t.menu.projects },
       { id: 'stack', label: t.menu.stack },
       { id: 'achievements', label: t.menu.achievements },
@@ -45,6 +47,12 @@ export default function App() {
     ],
     [t],
   );
+
+  const activeNavId: NavSection = activeSection ?? 'home';
+
+  const handleSelectNav = (id: NavSection) => {
+    setActiveSection(id === 'home' ? null : id);
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -85,15 +93,6 @@ export default function App() {
     setIntroDone(true);
   }, []);
 
-  const handleReplayIntro = () => {
-    setActiveSection(null);
-    setIntroDone(false);
-    if (wordmarkRef.current) {
-      wordmarkRef.current.style.opacity = '0';
-    }
-    setReplayToken((n) => n + 1);
-  };
-
   const toggleLang = () => {
     setLang((prev) => (prev === 'ru' ? 'en' : 'ru'));
   };
@@ -102,11 +101,9 @@ export default function App() {
     <div className="relative min-h-screen w-full bg-[#050507] text-white">
       {/* Unified full-screen pixel-sand morphing canvas (switches to subtle ambient dust after intro) */}
       <IntroSandCanvas
-        key={replayToken}
         onComplete={handleIntroComplete}
         onWordmarkOpacity={handleWordmarkOpacity}
         wordmarkFontSize={wordmarkSize}
-        replayToken={replayToken}
       />
 
       {/* Persistent full-width top menu sliding down smoothly once the intro settles */}
@@ -138,13 +135,13 @@ export default function App() {
               <div className="hidden md:flex justify-center">
                 <LiquidGlassBar
                   items={menuItems}
-                  activeId={activeSection}
-                  onSelect={(id) => setActiveSection(id)}
+                  activeId={activeNavId}
+                  onSelect={handleSelectNav}
                   ariaLabel={t.navAria}
                 />
               </div>
 
-              {/* Zone 3: Language toggle + right contextual action */}
+              {/* Zone 3: Language toggle + contextual back button */}
               <div className="flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
@@ -157,28 +154,14 @@ export default function App() {
                   <span className={lang === 'en' ? 'text-white' : 'text-white/40'}>EN</span>
                 </button>
 
-                <AnimatePresence mode="wait">
-                  {activeSection === null ? (
-                    <motion.button
-                      key="replay-action"
-                      type="button"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 0.45 }}
-                      exit={{ opacity: 0 }}
-                      whileHover={{ opacity: 0.95 }}
-                      transition={{ duration: 0.25 }}
-                      onClick={handleReplayIntro}
-                      className="font-display text-[10px] font-medium tracking-[0.16em] text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:opacity-100 focus-visible:outline-none"
-                    >
-                      {t.replayAnim}
-                    </motion.button>
-                  ) : (
+                <AnimatePresence>
+                  {activeSection !== null && (
                     <motion.div
                       key="back-action"
                       initial={{ opacity: 0, x: 6 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 6 }}
-                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                     >
                       <LiquidGlassButton compact onClick={() => setActiveSection(null)}>
                         <ArrowLeft className="h-3.5 w-3.5" />
@@ -191,11 +174,11 @@ export default function App() {
             </div>
 
             {/* Mobile unified navigation row */}
-            <div className="mt-2.5 flex w-full justify-center overflow-x-auto py-1.5 md:hidden">
+            <div className="mt-2.5 flex w-full justify-start overflow-x-auto py-1.5 sm:justify-center md:hidden">
               <LiquidGlassBar
                 items={menuItems}
-                activeId={activeSection}
-                onSelect={(id) => setActiveSection(id)}
+                activeId={activeNavId}
+                onSelect={handleSelectNav}
                 ariaLabel={t.navAria}
               />
             </div>
@@ -213,6 +196,21 @@ export default function App() {
             exit={{ opacity: 0, y: -12, transition: { duration: 0.26, ease: [0.16, 1, 0.3, 1] } }}
             className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center px-6"
           >
+            {/* Subtle architectural white blueprint grid appearing smoothly after intro */}
+            <AnimatePresence>
+              {introDone && (
+                <motion.div
+                  key="hub-blueprint-grid"
+                  aria-hidden="true"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  className="blueprint-grid pointer-events-none fixed inset-0 z-0"
+                />
+              )}
+            </AnimatePresence>
+
             {/* Wordmark stays mathematically centered at 50% height for exact pixel-sand alignment */}
             <h1
               ref={wordmarkRef}
@@ -223,7 +221,7 @@ export default function App() {
                 paddingLeft: '0.18em', // Balances trailing letter-spacing to align with canvas text
                 opacity: introDone ? 1 : 0,
               }}
-              className="select-none font-display font-extrabold text-white transition-transform duration-500"
+              className="relative z-10 select-none font-display font-extrabold text-white transition-transform duration-500"
             >
               ALEZ
             </h1>
@@ -238,7 +236,7 @@ export default function App() {
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
                   style={{ top: `calc(50% + ${Math.round(wordmarkSize * 0.5 + 28)}px)` }}
-                  className="absolute left-1/2 w-full max-w-2xl -translate-x-1/2 px-6 text-center text-[13px] leading-relaxed text-[#9e9eaa] sm:text-[14.5px]"
+                  className="absolute left-1/2 z-10 w-full max-w-2xl -translate-x-1/2 px-6 text-center text-[13px] leading-relaxed text-[#9e9eaa] sm:text-[14.5px]"
                 >
                   {t.hubBio}
                 </motion.p>

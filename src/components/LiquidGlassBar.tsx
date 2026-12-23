@@ -322,9 +322,17 @@ export function LiquidGlassBar<T extends string>({
     window.addEventListener('resize', onResize);
     return () => {
       window.removeEventListener('resize', onResize);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [activeIndex]);
+  }, [activeIndex, labelsKey]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+  }, []);
 
   const updatePointerTarget = (clientX: number) => {
     const track = trackRef.current;
