@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
 import { IntroSandCanvas } from './components/IntroSandCanvas';
 import { LiquidGlassBar } from './components/LiquidGlassBar';
-import { LiquidGlassButton } from './components/LiquidGlassButton';
 import { PortfolioViews, type PortfolioSection } from './components/PortfolioViews';
 import { COPY, type Lang } from './utils/i18n';
 
@@ -117,22 +115,24 @@ export default function App() {
             transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
             className="fixed inset-x-0 top-0 z-40 w-full px-5 pt-5 md:px-10 lg:px-14"
           >
-            <div className="flex w-full items-center justify-between gap-4">
-              {/* Zone 1: Brand wordmark */}
-              <button
-                type="button"
-                onClick={() => setActiveSection(null)}
-                className={`font-display text-sm font-extrabold tracking-[0.18em] text-white whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-300 ${
-                  activeSection === null
-                    ? 'opacity-70 hover:opacity-100'
-                    : 'opacity-100 hover:opacity-80'
-                }`}
-              >
-                ALEZ
-              </button>
+            <div className="grid w-full grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
+              {/* Zone 1: Brand wordmark (left column) */}
+              <div className="flex items-center justify-start">
+                <button
+                  type="button"
+                  onClick={() => setActiveSection(null)}
+                  className={`font-display text-sm font-extrabold tracking-[0.18em] text-white whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-300 ${
+                    activeSection === null
+                      ? 'opacity-70 hover:opacity-100'
+                      : 'opacity-100 hover:opacity-80'
+                  }`}
+                >
+                  ALEZ
+                </button>
+              </div>
 
-              {/* Zone 2: Unified Liquid Glass navigation bar (desktop) */}
-              <div className="hidden md:flex justify-center">
+              {/* Zone 2: Unified Liquid Glass navigation bar locked to exact 50% center (desktop) */}
+              <div className="hidden md:flex items-center justify-center">
                 <LiquidGlassBar
                   items={menuItems}
                   activeId={activeNavId}
@@ -141,8 +141,8 @@ export default function App() {
                 />
               </div>
 
-              {/* Zone 3: Language toggle + contextual back button */}
-              <div className="flex items-center justify-end gap-3 shrink-0">
+              {/* Zone 3: Language toggle (right column) */}
+              <div className="flex items-center justify-end">
                 <button
                   type="button"
                   onClick={toggleLang}
@@ -153,23 +153,6 @@ export default function App() {
                   <span className="text-white/25">/</span>
                   <span className={lang === 'en' ? 'text-white' : 'text-white/40'}>EN</span>
                 </button>
-
-                <AnimatePresence>
-                  {activeSection !== null && (
-                    <motion.div
-                      key="back-action"
-                      initial={{ opacity: 0, x: 6 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 6 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      <LiquidGlassButton compact onClick={() => setActiveSection(null)}>
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        {t.back}
-                      </LiquidGlassButton>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
               </div>
             </div>
 

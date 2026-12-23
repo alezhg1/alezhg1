@@ -16,6 +16,10 @@
     color: #ffffff;
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     font-family: var(--font-sans);
     overflow-x: hidden;

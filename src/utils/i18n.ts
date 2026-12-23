@@ -31,7 +31,6 @@ export interface SiteCopy {
     achievements: string;
     contact: string;
   };
-  back: string;
   skipAnim: string;
   hubBio: string;
   projects: {
@@ -74,7 +73,6 @@ export const COPY: Record<Lang, SiteCopy> = {
       achievements: 'ДОСТИЖЕНИЯ',
       contact: 'КОНТАКТ',
     },
-    back: 'Назад',
     skipAnim: 'SKIP ANIM',
     hubBio:
       'Проектирую высокопроизводительные и защищённые программные системы с нуля. Работаю на пересечении системной разработки (Linux, Rust, C++), информационной безопасности, численного моделирования и прикладного ИИ — от низкоуровневой архитектуры и криптографии до обучения нейросетей и научных визуализаций.',
@@ -193,7 +191,6 @@ export const COPY: Record<Lang, SiteCopy> = {
       achievements: 'ACHIEVEMENTS',
       contact: 'CONTACT',
     },
-    back: 'Back',
     skipAnim: 'SKIP ANIM',
     hubBio:
       'I engineer high-performance, security-hardened software systems from the ground up. I work at the intersection of systems programming (Linux, Rust, C++), information security, numerical simulation, and applied AI — from low-level architecture and cryptography to neural network training and scientific visualization.',
