@@ -1,0 +1,146 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 420 560"
+  width="420"
+  height="560"
+  fill="none"
+>
+  <!-- SWORD: Upper Assembly (Pommel, Cross-wrapped Grip, S-Scroll Crossguard) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Faceted circular pommel -->
+    <circle cx="210" cy="48" r="22" fill="#0D0D0F" stroke="#FFFFFF" stroke-width="4.2" />
+    <circle cx="210" cy="48" r="13.5" stroke="#D0D0D8" stroke-width="2.2" />
+    <circle cx="210" cy="48" r="4.2" fill="#FFFFFF" />
+    <line x1="210" y1="26" x2="210" y2="34.5" stroke="#B8B8C4" stroke-width="1.6" />
+    <line x1="210" y1="61.5" x2="210" y2="70" stroke="#B8B8C4" stroke-width="1.6" />
+    <line x1="188" y1="48" x2="196.5" y2="48" stroke="#B8B8C4" stroke-width="1.6" />
+    <line x1="223.5" y1="48" x2="232" y2="48" stroke="#B8B8C4" stroke-width="1.6" />
+
+    <!-- Pommel collar ring -->
+    <path
+      d="M196 70 H224 L220 80 H200 Z"
+      fill="#0D0D0F"
+      stroke="#FFFFFF"
+      stroke-width="2.8"
+    />
+
+    <!-- Tapered sword grip -->
+    <path
+      d="M200 80 L197 148 H223 L220 80 Z"
+      fill="#0D0D0F"
+      stroke="#FFFFFF"
+      stroke-width="3.6"
+    />
+    <!-- Bold diagonal cord-wrap notches -->
+    <line x1="199.5" y1="92" x2="220.5" y2="85" stroke="#FFFFFF" stroke-width="2.6" />
+    <line x1="199" y1="106" x2="221" y2="98" stroke="#D8D8E2" stroke-width="2.4" />
+    <line x1="198.5" y1="120" x2="221.5" y2="112" stroke="#FFFFFF" stroke-width="2.6" />
+    <line x1="198" y1="134" x2="222" y2="126" stroke="#D8D8E2" stroke-width="2.4" />
+    <line x1="197.5" y1="145" x2="222.5" y2="138" stroke="#FFFFFF" stroke-width="2.2" />
+
+    <!-- Sculpted classical S-scroll crossguard -->
+    <!-- Left quillon outer sweep + spiral finial -->
+    <path
+      d="M190 150 C156 149 124 136 98 118 C80 105 64 110 62 126 C60 139 73 148 84 140 C93 133 89 120 80 122"
+      stroke="#FFFFFF"
+      stroke-width="4.2"
+    />
+    <path
+      d="M190 160 C156 161 122 149 94 131"
+      stroke="#D0D0D8"
+      stroke-width="2.4"
+    />
+
+    <!-- Right quillon outer sweep + spiral finial -->
+    <path
+      d="M230 150 C264 149 296 136 322 118 C340 105 356 110 358 126 C360 139 347 148 336 140 C327 133 331 120 340 122"
+      stroke="#FFFFFF"
+      stroke-width="4.2"
+    />
+    <path
+      d="M230 160 C264 161 298 149 326 131"
+      stroke="#D0D0D8"
+      stroke-width="2.4"
+    />
+
+    <!-- Central crossguard ecusson collar -->
+    <path
+      d="M186 146 H234 L229 161 L210 172 L191 161 Z"
+      fill="#0D0D0F"
+      stroke="#FFFFFF"
+      stroke-width="3.6"
+    />
+    <path d="M210 148 L217 157 L210 166 L203 157 Z" stroke="#FFFFFF" stroke-width="2" />
+  </g>
+
+  <!-- SWORD: Lower Faceted Blade Tip emerging strictly below shield apex -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path
+      d="M189 440 L210 532 L231 440 Z"
+      fill="#0D0D0F"
+      stroke="#FFFFFF"
+      stroke-width="4"
+    />
+    <!-- Gleaming center ridge spine -->
+    <line x1="210" y1="440" x2="210" y2="530" stroke="#FFFFFF" stroke-width="2.8" />
+    <!-- Faceted side bevel highlights -->
+    <line x1="198" y1="452" x2="210" y2="518" stroke="#C4C4D0" stroke-width="1.8" />
+    <line x1="222" y1="452" x2="210" y2="518" stroke="#A8A8B6" stroke-width="1.5" />
+    <!-- Cross-cut collar edge right beneath shield point -->
+    <line x1="193" y1="450" x2="227" y2="450" stroke="#8C8C9A" stroke-width="1.4" />
+  </g>
+
+  <!-- HERALDIC SHIELD: Double Contour Beveled Frame + 6 Ring Rivets -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Outer shield armor plate (dark fill masks hidden blade) -->
+    <path
+      d="M94 170 H326 V278 C326 368 268 422 210 452 C152 422 94 368 94 278 Z"
+      fill="#0D0D0F"
+      stroke="#FFFFFF"
+      stroke-width="4.6"
+    />
+
+    <!-- Mid bevel step line framing the rivets -->
+    <path
+      d="M107 183 H313 V278 C313 356 261 404 210 432 C159 404 107 356 107 278 Z"
+      stroke="#828292"
+      stroke-width="1.5"
+    />
+
+    <!-- Inner bold shield contour -->
+    <path
+      d="M120 196 H300 V277 C300 344 254 388 210 413 C166 388 120 344 120 277 Z"
+      fill="#0D0D0F"
+      stroke="#EAEAF2"
+      stroke-width="3.6"
+    />
+
+    <!-- Subtle engraved tactical interior heraldry -->
+    <line x1="210" y1="208" x2="210" y2="401" stroke="#808090" stroke-width="1.8" />
+    <path d="M136 248 L210 278 L284 248" stroke="#A6A6B4" stroke-width="2" />
+    <path d="M148 268 L210 294 L272 268" stroke="#6E6E7C" stroke-width="1.4" />
+    <!-- Central heraldic diamond emblem -->
+    <path
+      d="M210 298 L230 326 L210 356 L190 326 Z"
+      fill="#0D0D0F"
+      stroke="#D0D0D8"
+      stroke-width="2.4"
+    />
+    <path
+      d="M210 310 L221 326 L210 344 L199 326 Z"
+      stroke="#FFFFFF"
+      stroke-width="1.6"
+    />
+
+    <!-- 6 Crisp Hollow Ring Rivets on Outer Armor Frame -->
+    <!-- Upper corners -->
+    <circle cx="107" cy="183" r="6" fill="#0D0D0F" stroke="#FFFFFF" stroke-width="2.8" />
+    <circle cx="313" cy="183" r="6" fill="#0D0D0F" stroke="#FFFFFF" stroke-width="2.8" />
+    <!-- Mid flanks -->
+    <circle cx="106" cy="278" r="6" fill="#0D0D0F" stroke="#FFFFFF" stroke-width="2.8" />
+    <circle cx="314" cy="278" r="6" fill="#0D0D0F" stroke="#FFFFFF" stroke-width="2.8" />
+    <!-- Lower taper -->
+    <circle cx="141" cy="382" r="6" fill="#0D0D0F" stroke="#FFFFFF" stroke-width="2.8" />
+    <circle cx="279" cy="382" r="6" fill="#0D0D0F" stroke="#FFFFFF" stroke-width="2.8" />
+  </g>
+</svg>

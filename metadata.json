@@ -1,0 +1,6 @@
+{
+  "name": "ALEZ",
+  "description": "Минималистичное тёмное монохромное портфолио ALEZ с полноэкранной интро-анимацией цифрового песка.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
