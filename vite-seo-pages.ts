@@ -52,20 +52,47 @@ const BIO =
 
 const STACK_GROUPS = [
   {
-    title: 'Интерфейс и графика',
-    items: 'React 19 · TypeScript · HTML5 Canvas 2D · WebGL · Framer Motion · Tailwind CSS',
+    title: 'Programming',
+    items: 'Python · C++ · C · Rust · TypeScript · JavaScript · GLSL · SQL · Bash',
   },
   {
-    title: 'Бэкенд и системы',
-    items: 'Node.js · Express · Rust · Python · REST / WebSocket · SQLite / PostgreSQL',
+    title: 'Machine Learning & AI',
+    items:
+      'PyTorch · Fine-Tuning · LoRA / SFT · RAG · Embeddings · LLM Inference · Ollama / GGUF · Computer Vision · Physics-Informed DL',
   },
   {
-    title: 'Архитектура и оптимизация',
-    items: 'Рендер под 60–144 Гц · DevicePixelRatio · Профилирование памяти · Local-First',
+    title: 'Scientific Computing',
+    items:
+      'Numerical Simulation · Ray Tracing · DOPRI5 · Optical Neural Synthesis · Feature Engineering',
   },
   {
-    title: 'Безопасность и инфраструктура',
-    items: 'WebCrypto API · Docker · Linux · CI/CD · Аудит зависимостей',
+    title: 'Computer Graphics',
+    items: 'WebGL 2.0 · Three.js · Canvas 2D · Pygame · Unreal Engine 5 · ACES / Bloom',
+  },
+  {
+    title: 'Web Engineering',
+    items: 'React 19 · Vite · Tailwind CSS · PWA · Service Workers · HTML / CSS',
+  },
+  {
+    title: 'Data & Backend',
+    items: 'Node.js · Django · SQLite (WAL) · Vector Search · REST API · IndexedDB',
+  },
+  {
+    title: 'System & OS Engineering',
+    items: 'Linux Kernel · Wayland · Smithay · Slint UI · runit · WebKitGTK',
+  },
+  {
+    title: 'Security & Cryptography',
+    items: 'AES-256-GCM · scrypt / PBKDF2 · HMAC / ECDSA · Zero-Telemetry · Anti-Bot · RBAC / CSP',
+  },
+  {
+    title: 'Infrastructure & Robotics',
+    items: 'Git · GitHub Actions · Self-Host · QEMU · Telethon · Arduino / Dobot',
+  },
+  {
+    title: 'Математический и алгоритмический инструментарий',
+    items:
+      'Numerical Integration · Differential Equations · General Relativity (Kerr Metric) · Gradient Optimization · Linear Algebra · Computational Geometry · Force-Directed Graph Layout · Cryptographic Primitives',
   },
 ] as const;
 
@@ -315,7 +342,7 @@ export const SEO_ROUTES: SeoRouteDef[] = [
     changefreq: 'monthly',
     title: 'Технологический стек — ALEZ | Systems & AI Engineer (alezhg1)',
     description:
-      'Технологический стек ALEZ (alezhg1): React 19, TypeScript, WebGL, Rust, Python, Node.js, Linux, Docker, WebCrypto API и оптимизация производительности.',
+      'Стек технологий ALEZ (alezhg1): Python, C++, Rust, PyTorch, LoRA, WebGL 2.0, Three.js, React 19, Linux, Wayland, AES-256-GCM и численное моделирование.',
     buildJsonLd: (siteUrl) => ({
       '@context': 'https://schema.org',
       '@graph': [
@@ -500,12 +527,14 @@ export function renderRouteHtml(
   );
 
   // Replace static fallback content inside <div id="root">...</div>
+  // Note: Vite moves <script type="module"> into <head> during production builds,
+  // so locate the end of #root relative to </body>.
   const rootStart = html.indexOf('<div id="root">');
-  const scriptStart = html.indexOf('<script type="module"', rootStart);
-  if (rootStart !== -1 && scriptStart !== -1) {
+  const bodyEnd = html.lastIndexOf('</body>');
+  if (rootStart !== -1 && bodyEnd !== -1 && bodyEnd > rootStart) {
     const before = html.slice(0, rootStart + '<div id="root">'.length);
-    const after = html.slice(scriptStart);
-    html = `${before}\n      ${route.buildFallbackHtml(basePrefix)}\n    </div>\n    ${after}`;
+    const after = html.slice(bodyEnd);
+    html = `${before}\n      ${route.buildFallbackHtml(basePrefix)}\n    </div>\n  ${after}`;
   }
 
   return html;

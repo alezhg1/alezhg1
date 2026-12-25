@@ -15,6 +15,7 @@ import grailShieldUrl from '../assets/grail-shield.svg';
 import { COPY, type Lang, type ProjectTranslation } from '../utils/i18n';
 import { buildRoutePath, getAppBasePath } from '../utils/seo';
 import { LiquidGlassButton } from './LiquidGlassButton';
+import { StackCosmos3D } from './StackCosmos3D';
 
 export type PortfolioSection = 'projects' | 'stack' | 'achievements' | 'contact';
 
@@ -229,30 +230,32 @@ function ProjectDetailView({ project, lang, onClose }: ProjectDetailViewProps) {
         {t.backToProjects}
       </a>
 
-      {/* Adaptive photo block strictly above all description content */}
+      {/* Unified compact photo mosaic strictly above description content */}
       {images.length > 0 ? (
-        <div className={`grid w-full gap-3 ${getGalleryGridClass(images.length)}`}>
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, ease: EASE_OUT }}
+          className={`grid w-full max-w-3xl gap-px overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#1c1c24] ${getGalleryGridClass(images.length)}`}
+        >
           {images.map((src, i) => (
-            <motion.button
+            <button
               key={src}
               type="button"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.36, delay: Math.min(i * 0.05, 0.25), ease: EASE_OUT }}
               onClick={() => setLightboxIndex(i)}
               aria-label={`${project.title} — ${t.screenshotAlt} ${i + 1}`}
-              className={`group relative w-full overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d] text-left transition-colors duration-200 hover:border-[#4b4b59] cursor-zoom-in ${getGalleryItemClass(images.length, i)}`}
+              className={`group relative w-full overflow-hidden bg-[#0a0a0d] text-left cursor-zoom-in ${getGalleryItemClass(images.length, i)}`}
             >
               <img
                 src={src}
                 alt={`${project.title} — ${t.screenshotAlt} ${i + 1}`}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
-            </motion.button>
+            </button>
           ))}
-        </div>
+        </motion.div>
       ) : (
-        <div className="flex aspect-[16/9] max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]">
+        <div className="flex aspect-[16/9] max-h-[42vh] w-full max-w-3xl items-center justify-center overflow-hidden rounded-2xl border border-[#1f1f26] bg-[#0a0a0d]">
           <ProjectFallbackVisual visual={project.visual} lang={lang} />
         </div>
       )}
@@ -382,20 +385,24 @@ export function PortfolioViews({
   return (
     <motion.div
       key="portfolio-shell"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 10 }}
-      transition={{ duration: 0.42, ease: EASE_OUT }}
-      className="relative z-20 flex min-h-screen w-full flex-col px-6 pb-24 pt-32 md:px-10 md:pt-28 lg:px-14"
+      initial={section === 'stack' ? { opacity: 0 } : { opacity: 0, y: 16 }}
+      animate={section === 'stack' ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      exit={section === 'stack' ? { opacity: 0 } : { opacity: 0, y: 10 }}
+      transition={{ duration: 0.36, ease: EASE_OUT }}
+      className={
+        section === 'stack'
+          ? 'relative z-20 h-screen w-full overflow-hidden bg-[#050507]'
+          : 'relative z-20 flex min-h-screen w-full flex-col px-6 pb-24 pt-32 md:px-10 md:pt-28 lg:px-14'
+      }
     >
       <AnimatePresence mode="wait">
         <motion.main
           key={`${section}-${lang}-${selectedProjectId ?? 'list'}`}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.28, ease: EASE_OUT }}
-          className="w-full flex-1"
+          initial={section === 'stack' ? { opacity: 0 } : { opacity: 0, y: 14 }}
+          animate={section === 'stack' ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          exit={section === 'stack' ? { opacity: 0 } : { opacity: 0, y: -10 }}
+          transition={{ duration: 0.26, ease: EASE_OUT }}
+          className={section === 'stack' ? 'relative h-full w-full' : 'w-full flex-1'}
         >
           <h1 className="sr-only">ALEZ — Systems &amp; AI Engineer (alezhg1)</h1>
 
@@ -476,39 +483,7 @@ export function PortfolioViews({
               </div>
             ))}
 
-          {section === 'stack' && (
-            <div className="w-full">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.36, ease: EASE_OUT }}
-              >
-                <h2 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
-                  {t.stack.title}
-                </h2>
-                <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#9e9eaa]">
-                  {t.stack.subtitle}
-                </p>
-              </motion.div>
-
-              <div className="mt-12 w-full divide-y divide-[#1b1b22] border-y border-[#1b1b22]">
-                {t.stack.groups.map((group, idx) => (
-                  <motion.div
-                    key={group.title}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.38, delay: 0.04 + idx * 0.05, ease: EASE_OUT }}
-                    className="grid gap-3 py-7 md:grid-cols-[320px_1fr] md:items-baseline"
-                  >
-                    <h3 className="font-display text-xs font-semibold text-white">{group.title}</h3>
-                    <p className="font-sans text-sm leading-relaxed text-[#b2b2be]">
-                      {group.items}
-                    </p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          )}
+          {section === 'stack' && <StackCosmos3D lang={lang} />}
 
           {section === 'achievements' && (
             <div className="w-full">

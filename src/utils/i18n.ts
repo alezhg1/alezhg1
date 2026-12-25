@@ -10,8 +10,10 @@ export interface ProjectTranslation {
 }
 
 export interface StackGroupTranslation {
+  id: string;
   title: string;
   items: string;
+  itemsList: string[];
 }
 
 export interface AchievementTranslation {
@@ -46,6 +48,11 @@ export interface SiteCopy {
   stack: {
     title: string;
     subtitle: string;
+    overview: string;
+    resetView: string;
+    hideDock: string;
+    showDock: string;
+    hint: string;
     groups: StackGroupTranslation[];
   };
   achievements: {
@@ -146,23 +153,124 @@ export const COPY: Record<Lang, SiteCopy> = {
     stack: {
       title: 'Стек технологий',
       subtitle:
-        'Инструменты, с которыми я выстраиваю быстрые, чистые и предсказуемые интерфейсы и системы.',
+        '10 инженерных направлений в интерактивном 3D-пространстве. Перетаскивайте для вращения, кликайте по созвездиям.',
+      overview: 'Обзор',
+      resetView: 'Сброс',
+      hideDock: 'Скрыть панель',
+      showDock: 'Показать панель',
+      hint: 'Перетаскивание — вращение · Колесо — зум · Клик по узлу — фокус · H — скрыть панель',
       groups: [
         {
-          title: 'Интерфейс и графика',
-          items: 'React 19 · TypeScript · HTML5 Canvas 2D · WebGL · Framer Motion · Tailwind CSS',
+          id: 'programming',
+          title: 'Programming',
+          items: 'Python · C++ · C · Rust · TypeScript · JavaScript · GLSL · SQL · Bash',
+          itemsList: [
+            'Python',
+            'C++',
+            'C',
+            'Rust',
+            'TypeScript',
+            'JavaScript',
+            'GLSL',
+            'SQL',
+            'Bash',
+          ],
         },
         {
-          title: 'Бэкенд и системы',
-          items: 'Node.js · Express · Rust · Python · REST / WebSocket · SQLite / PostgreSQL',
+          id: 'ml-ai',
+          title: 'Machine Learning & AI',
+          items:
+            'PyTorch · Fine-Tuning · LoRA / SFT · RAG · Embeddings · LLM Inference · Ollama / GGUF · Computer Vision · Physics-Informed DL',
+          itemsList: [
+            'PyTorch',
+            'Fine-Tuning',
+            'LoRA / SFT',
+            'RAG',
+            'Embeddings',
+            'LLM Inference',
+            'Ollama / GGUF',
+            'Computer Vision',
+            'Physics-Informed DL',
+          ],
         },
         {
-          title: 'Архитектура и оптимизация',
-          items: 'Рендер под 60–144 Гц · DevicePixelRatio · Профилирование памяти · Local-First',
+          id: 'scientific',
+          title: 'Scientific Computing',
+          items:
+            'Numerical Simulation · Ray Tracing · DOPRI5 · Optical Neural Synthesis · Feature Engineering',
+          itemsList: [
+            'Numerical Simulation',
+            'Ray Tracing',
+            'DOPRI5',
+            'Optical Neural Synthesis',
+            'Feature Engineering',
+          ],
         },
         {
-          title: 'Безопасность и инфраструктура',
-          items: 'WebCrypto API · Docker · Linux · CI/CD · Аудит зависимостей',
+          id: 'graphics',
+          title: 'Computer Graphics',
+          items: 'WebGL 2.0 · Three.js · Canvas 2D · Pygame · Unreal Engine 5 · ACES / Bloom',
+          itemsList: [
+            'WebGL 2.0',
+            'Three.js',
+            'Canvas 2D',
+            'Pygame',
+            'Unreal Engine 5',
+            'ACES / Bloom',
+          ],
+        },
+        {
+          id: 'web',
+          title: 'Web Engineering',
+          items: 'React 19 · Vite · Tailwind CSS · PWA · Service Workers · HTML / CSS',
+          itemsList: ['React 19', 'Vite', 'Tailwind CSS', 'PWA', 'Service Workers', 'HTML / CSS'],
+        },
+        {
+          id: 'data-backend',
+          title: 'Data & Backend',
+          items: 'Node.js · Django · SQLite (WAL) · Vector Search · REST API · IndexedDB',
+          itemsList: ['Node.js', 'Django', 'SQLite (WAL)', 'Vector Search', 'REST API', 'IndexedDB'],
+        },
+        {
+          id: 'systems-os',
+          title: 'System & OS Engineering',
+          items: 'Linux Kernel · Wayland · Smithay · Slint UI · runit · WebKitGTK',
+          itemsList: ['Linux Kernel', 'Wayland', 'Smithay', 'Slint UI', 'runit', 'WebKitGTK'],
+        },
+        {
+          id: 'security',
+          title: 'Security & Cryptography',
+          items: 'AES-256-GCM · scrypt / PBKDF2 · HMAC / ECDSA · Zero-Telemetry · Anti-Bot · RBAC / CSP',
+          itemsList: [
+            'AES-256-GCM',
+            'scrypt / PBKDF2',
+            'HMAC / ECDSA',
+            'Zero-Telemetry',
+            'Anti-Bot',
+            'RBAC / CSP',
+          ],
+        },
+        {
+          id: 'infra-robotics',
+          title: 'Infrastructure & Robotics',
+          items: 'Git · GitHub Actions · Self-Host · QEMU · Telethon · Arduino / Dobot',
+          itemsList: ['Git', 'GitHub Actions', 'Self-Host', 'QEMU', 'Telethon', 'Arduino / Dobot'],
+        },
+        {
+          id: 'math-algo',
+          title: 'Математический и алгоритмический инструментарий',
+          items:
+            'Numerical Integration · Differential Equations · General Relativity (Kerr Metric) · Gradient Optimization · Linear Algebra · Computational Geometry · Force-Directed Graph Layout · Cryptographic Primitives',
+          itemsList: [
+            'Numerical Integration',
+            'Differential Equations',
+            'General Relativity (Kerr Metric)',
+            'Gradient Optimization',
+            'Linear Algebra',
+            'Computational Geometry',
+            'Force-Directed Graph Layout',
+            'Cryptographic Primitives',
+          ],
         },
       ],
     },
@@ -283,23 +391,124 @@ export const COPY: Record<Lang, SiteCopy> = {
     stack: {
       title: 'Tech Stack',
       subtitle:
-        'Tools I rely on to build fast, clean, and predictable interfaces and software systems.',
+        '10 engineering domains mapped in interactive 3D space. Drag to orbit, click any constellation to inspect.',
+      overview: 'Overview',
+      resetView: 'Reset',
+      hideDock: 'Hide controls',
+      showDock: 'Show controls',
+      hint: 'Drag to orbit · Scroll to zoom · Click node to focus · H to toggle dock',
       groups: [
         {
-          title: 'Interface & Graphics',
-          items: 'React 19 · TypeScript · HTML5 Canvas 2D · WebGL · Framer Motion · Tailwind CSS',
+          id: 'programming',
+          title: 'Programming',
+          items: 'Python · C++ · C · Rust · TypeScript · JavaScript · GLSL · SQL · Bash',
+          itemsList: [
+            'Python',
+            'C++',
+            'C',
+            'Rust',
+            'TypeScript',
+            'JavaScript',
+            'GLSL',
+            'SQL',
+            'Bash',
+          ],
         },
         {
-          title: 'Backend & Systems',
-          items: 'Node.js · Express · Rust · Python · REST / WebSocket · SQLite / PostgreSQL',
+          id: 'ml-ai',
+          title: 'Machine Learning & AI',
+          items:
+            'PyTorch · Fine-Tuning · LoRA / SFT · RAG · Embeddings · LLM Inference · Ollama / GGUF · Computer Vision · Physics-Informed DL',
+          itemsList: [
+            'PyTorch',
+            'Fine-Tuning',
+            'LoRA / SFT',
+            'RAG',
+            'Embeddings',
+            'LLM Inference',
+            'Ollama / GGUF',
+            'Computer Vision',
+            'Physics-Informed DL',
+          ],
         },
         {
-          title: 'Architecture & Performance',
-          items: '60–144 Hz Rendering · DevicePixelRatio · Memory Profiling · Local-First',
+          id: 'scientific',
+          title: 'Scientific Computing',
+          items:
+            'Numerical Simulation · Ray Tracing · DOPRI5 · Optical Neural Synthesis · Feature Engineering',
+          itemsList: [
+            'Numerical Simulation',
+            'Ray Tracing',
+            'DOPRI5',
+            'Optical Neural Synthesis',
+            'Feature Engineering',
+          ],
         },
         {
-          title: 'Security & Infrastructure',
-          items: 'WebCrypto API · Docker · Linux · CI/CD · Dependency Auditing',
+          id: 'graphics',
+          title: 'Computer Graphics',
+          items: 'WebGL 2.0 · Three.js · Canvas 2D · Pygame · Unreal Engine 5 · ACES / Bloom',
+          itemsList: [
+            'WebGL 2.0',
+            'Three.js',
+            'Canvas 2D',
+            'Pygame',
+            'Unreal Engine 5',
+            'ACES / Bloom',
+          ],
+        },
+        {
+          id: 'web',
+          title: 'Web Engineering',
+          items: 'React 19 · Vite · Tailwind CSS · PWA · Service Workers · HTML / CSS',
+          itemsList: ['React 19', 'Vite', 'Tailwind CSS', 'PWA', 'Service Workers', 'HTML / CSS'],
+        },
+        {
+          id: 'data-backend',
+          title: 'Data & Backend',
+          items: 'Node.js · Django · SQLite (WAL) · Vector Search · REST API · IndexedDB',
+          itemsList: ['Node.js', 'Django', 'SQLite (WAL)', 'Vector Search', 'REST API', 'IndexedDB'],
+        },
+        {
+          id: 'systems-os',
+          title: 'System & OS Engineering',
+          items: 'Linux Kernel · Wayland · Smithay · Slint UI · runit · WebKitGTK',
+          itemsList: ['Linux Kernel', 'Wayland', 'Smithay', 'Slint UI', 'runit', 'WebKitGTK'],
+        },
+        {
+          id: 'security',
+          title: 'Security & Cryptography',
+          items: 'AES-256-GCM · scrypt / PBKDF2 · HMAC / ECDSA · Zero-Telemetry · Anti-Bot · RBAC / CSP',
+          itemsList: [
+            'AES-256-GCM',
+            'scrypt / PBKDF2',
+            'HMAC / ECDSA',
+            'Zero-Telemetry',
+            'Anti-Bot',
+            'RBAC / CSP',
+          ],
+        },
+        {
+          id: 'infra-robotics',
+          title: 'Infrastructure & Robotics',
+          items: 'Git · GitHub Actions · Self-Host · QEMU · Telethon · Arduino / Dobot',
+          itemsList: ['Git', 'GitHub Actions', 'Self-Host', 'QEMU', 'Telethon', 'Arduino / Dobot'],
+        },
+        {
+          id: 'math-algo',
+          title: 'Mathematical & Algorithmic Toolkit',
+          items:
+            'Numerical Integration · Differential Equations · General Relativity (Kerr Metric) · Gradient Optimization · Linear Algebra · Computational Geometry · Force-Directed Graph Layout · Cryptographic Primitives',
+          itemsList: [
+            'Numerical Integration',
+            'Differential Equations',
+            'General Relativity (Kerr Metric)',
+            'Gradient Optimization',
+            'Linear Algebra',
+            'Computational Geometry',
+            'Force-Directed Graph Layout',
+            'Cryptographic Primitives',
+          ],
         },
       ],
     },

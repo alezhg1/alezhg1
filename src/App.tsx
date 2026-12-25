@@ -135,13 +135,15 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full bg-[#050507] text-white">
-      {/* Unified full-screen pixel-sand morphing canvas (switches to subtle ambient dust after intro) */}
-      <IntroSandCanvas
-        onComplete={handleIntroComplete}
-        onWordmarkOpacity={handleWordmarkOpacity}
-        initialCompleted={initialRoute.section !== null}
-        wordmarkFontSize={wordmarkSize}
-      />
+      {/* Unified full-screen pixel-sand morphing canvas (paused/unmounted on 3D WebGL stack page) */}
+      {activeSection !== 'stack' && (
+        <IntroSandCanvas
+          onComplete={handleIntroComplete}
+          onWordmarkOpacity={handleWordmarkOpacity}
+          initialCompleted={introDone}
+          wordmarkFontSize={wordmarkSize}
+        />
+      )}
 
       {/* Persistent full-width top menu sliding down smoothly once the intro settles */}
       <AnimatePresence>
