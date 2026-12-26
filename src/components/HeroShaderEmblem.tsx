@@ -15,8 +15,8 @@ precision highp float;
 
 uniform vec2 uRes;
 uniform float uTime;
-uniform float uRoll;       // Free disk roll angle (radians)
-uniform float uTilt;       // Camera pitch: -0.82 (below disk) .. 0.0 (edge-on) .. +0.82 (above disk)
+uniform float uRoll;       // Disk roll angle (radians)
+uniform float uTilt;       // Camera pitch: -0.68 (below disk) .. 0.0 (edge-on) .. +0.82 (above disk)
 uniform float uAberration;
 
 in vec2 vUv;
@@ -84,13 +84,12 @@ vec2 sampleBlackHole(vec2 p, float t, float roll, float tilt) {
   float diskBand = smoothstep(ehR + 0.015, ehR + 0.14, dDisk) * (1.0 - smoothstep(0.56, 0.92, dDisk));
 
   // Above disk (tilt > 0): near half is bottom (r.y < 0); below disk (tilt < 0): near half is top (r.y > 0)
-  // At exact edge-on (tilt == 0): equatorial beam passes directly in front of the black hole shadow
   float frontSign = smoothstep(-0.07, 0.07, tilt) * 2.0 - 1.0;
   float yDir = -r.y / max(0.001, d);
   float frontOcclusion = smoothstep(-0.08, 0.14, yDir * frontSign);
   float frontHalf = mix(1.0, frontOcclusion, smoothstep(0.0, 0.14, absTilt));
 
-  // Subtle blazing equatorial glow right around edge-on so crossing the horizon looks crisp & continuous
+  // Continuous equatorial glow when crossing edge-on horizon
   float eqBand = exp(-abs(r.y) * 58.0) * smoothstep(0.92, 0.48, abs(r.x)) * (1.0 - smoothstep(0.0, 0.18, absTilt));
   float eqBeam = 0.68 + 0.52 * (-r.x / max(0.08, abs(r.x) + 0.12));
   float eqLine = eqBand * (0.45 + 0.75 * swirl) * eqBeam;
@@ -98,8 +97,8 @@ vec2 sampleBlackHole(vec2 p, float t, float roll, float tilt) {
   float diskBeam = 0.6 + 0.56 * (-diskCoord.x / max(0.06, dDisk));
   float disk = diskBand * (0.28 + 0.92 * swirl * rings) * diskBeam * mix(outsideCore, 1.0, frontHalf);
 
-  // Gravitationally lensed upper & lower Einstein halo arcs peak edge-on and fade toward top/bottom poles
-  float lensFactor = smoothstep(0.8, 0.18, absTilt);
+  // Gravitationally lensed upper & lower Einstein halo arcs peak edge-on and fade toward poles
+  float lensFactor = smoothstep(0.84, 0.18, absTilt);
   vec2 lensCoord = vec2(r.x * 0.98, r.y * 1.04 - 0.015 * frontSign);
   float dLens = length(lensCoord);
   float arcMask = smoothstep(-0.04, 0.22, abs(r.y)) * lensFactor;
@@ -136,9 +135,10 @@ void main() {
 }
 `;
 
-const DEFAULT_ROLL = -0.2;
-const DEFAULT_TILT = 0.25;
-const MIN_TILT = -0.82;
+// Initially tilted gracefully toward the viewer
+const DEFAULT_ROLL = -0.22;
+const DEFAULT_TILT = 0.5;
+const MIN_TILT = -0.68;
 const MAX_TILT = 0.82;
 
 export function HeroShaderEmblem() {
@@ -221,22 +221,15 @@ export function HeroShaderEmblem() {
 
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-    // Free orbital drag with damped inertia + subtle hover tilt scoped strictly to #home
+    // Responds directly to cursor movement without holding mouse button (only when #home is visible)
     const state = {
       targetRoll: DEFAULT_ROLL,
       targetTilt: DEFAULT_TILT,
       roll: DEFAULT_ROLL,
       tilt: DEFAULT_TILT,
-      velRoll: 0,
-      velTilt: 0,
-      hoverX: 0,
-      hoverY: 0,
-      targetHoverX: 0,
-      targetHoverY: 0,
-      dragging: false,
-      lastPx: 0,
-      lastPy: 0,
-      lastMoveTime: 0,
+      touching: false,
+      lastTx: 0,
+      lastTy: 0,
       aberration: 0.14,
     };
 
@@ -246,89 +239,77 @@ export function HeroShaderEmblem() {
     let disposed = false;
     let prev = performance.now();
     let elapsed = 0;
+    let listenersBound = false;
 
     const isActive = () => !disposed && inView && tabVisible;
 
-    const endDrag = (pointerId?: number) => {
-      if (!state.dragging) return;
-      state.dragging = false;
-      if (pointerId !== undefined) {
-        try {
-          wrap.releasePointerCapture(pointerId);
-        } catch {
-          // ignore if capture already released
-        }
-      }
-      wrap.style.cursor = 'grab';
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      if (!isActive() || e.button !== 0) return;
-      state.dragging = true;
-      state.lastPx = e.clientX;
-      state.lastPy = e.clientY;
-      state.lastMoveTime = performance.now();
-      state.velRoll = 0;
-      state.velTilt = 0;
-      try {
-        wrap.setPointerCapture(e.pointerId);
-      } catch {
-        // ignore
-      }
-      wrap.style.cursor = 'grabbing';
-    };
-
     const onPointerMove = (e: PointerEvent) => {
       if (!isActive()) return;
-      if (state.dragging) {
-        const now = performance.now();
-        const dtMove = Math.max(0.008, (now - state.lastMoveTime) / 1000);
-        const dx = e.clientX - state.lastPx;
-        const dy = e.clientY - state.lastPy;
-        state.lastPx = e.clientX;
-        state.lastPy = e.clientY;
-        state.lastMoveTime = now;
+      if (e.pointerType === 'touch') return;
 
-        const dRoll = dx * 0.0052;
-        const dTilt = dy * 0.0046;
-        state.targetRoll += dRoll;
-        state.targetTilt = Math.max(MIN_TILT, Math.min(MAX_TILT, state.targetTilt + dTilt));
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      const nx = Math.max(-1, Math.min(1, (e.clientX / w) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, (e.clientY / h) * 2 - 1));
 
-        state.velRoll = Math.max(-3.5, Math.min(3.5, dRoll / dtMove));
-        state.velTilt = Math.max(-2.6, Math.min(2.6, dTilt / dtMove));
+      // Horizontal pointer tilts the disk left/right
+      state.targetRoll = DEFAULT_ROLL + nx * 0.48;
+
+      // Vertical pointer smoothly pitches from below horizon (top of screen) through edge-on to above disk
+      if (ny <= 0) {
+        state.targetTilt = DEFAULT_TILT + ny * (DEFAULT_TILT - MIN_TILT);
       } else {
-        const rect = wrap.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-          state.targetHoverX = Math.max(-1, Math.min(1, nx));
-          state.targetHoverY = Math.max(-1, Math.min(1, ny));
-        }
+        state.targetTilt = DEFAULT_TILT + ny * (MAX_TILT - DEFAULT_TILT);
       }
     };
 
-    const onPointerUp = (e: PointerEvent) => endDrag(e.pointerId);
-
-    const onPointerLeave = () => {
-      state.targetHoverX = 0;
-      state.targetHoverY = 0;
-    };
-
-    const onDoubleClick = () => {
+    const onPointerLeaveWindow = () => {
       if (!isActive()) return;
       state.targetRoll = DEFAULT_ROLL;
       state.targetTilt = DEFAULT_TILT;
-      state.velRoll = 0;
-      state.velTilt = 0;
     };
 
-    // Listeners attached strictly to the black hole element (zero global window pointer listeners)
-    wrap.addEventListener('pointerdown', onPointerDown);
-    wrap.addEventListener('pointermove', onPointerMove);
-    wrap.addEventListener('pointerup', onPointerUp);
-    wrap.addEventListener('pointercancel', onPointerUp);
-    wrap.addEventListener('pointerleave', onPointerLeave);
-    wrap.addEventListener('dblclick', onDoubleClick);
+    const onTouchStart = (e: TouchEvent) => {
+      if (!isActive() || e.touches.length === 0) return;
+      state.touching = true;
+      state.lastTx = e.touches[0].clientX;
+      state.lastTy = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!isActive() || !state.touching || e.touches.length === 0) return;
+      const dx = e.touches[0].clientX - state.lastTx;
+      const dy = e.touches[0].clientY - state.lastTy;
+      state.lastTx = e.touches[0].clientX;
+      state.lastTy = e.touches[0].clientY;
+      state.targetRoll += dx * 0.006;
+      state.targetTilt = Math.max(MIN_TILT, Math.min(MAX_TILT, state.targetTilt + dy * 0.005));
+    };
+
+    const onTouchEnd = () => {
+      state.touching = false;
+    };
+
+    const bindListeners = () => {
+      if (listenersBound) return;
+      listenersBound = true;
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      document.addEventListener('pointerleave', onPointerLeaveWindow);
+    };
+
+    const unbindListeners = () => {
+      if (!listenersBound) return;
+      listenersBound = false;
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerleave', onPointerLeaveWindow);
+      state.targetRoll = DEFAULT_ROLL;
+      state.targetTilt = DEFAULT_TILT;
+    };
+
+    wrap.addEventListener('touchstart', onTouchStart, { passive: true });
+    wrap.addEventListener('touchmove', onTouchMove, { passive: true });
+    wrap.addEventListener('touchend', onTouchEnd, { passive: true });
+    wrap.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
@@ -347,27 +328,29 @@ export function HeroShaderEmblem() {
     resize();
 
     const startLoop = () => {
-      if (!isActive() || rafId !== 0) return;
+      if (!isActive()) return;
+      bindListeners();
+      if (rafId !== 0) return;
       prev = performance.now();
       rafId = requestAnimationFrame(frame);
     };
 
     const stopLoop = () => {
+      unbindListeners();
       if (rafId !== 0) {
         cancelAnimationFrame(rafId);
         rafId = 0;
       }
-      endDrag();
     };
 
-    // Strictly runs ONLY while #home hero section is visible on screen
+    // Strictly active ONLY while #home hero section is visible on screen
     const io = new IntersectionObserver(
       (entries) => {
         inView = entries[0]?.isIntersecting ?? false;
         if (inView) startLoop();
         else stopLoop();
       },
-      { threshold: 0.1 },
+      { threshold: 0.08 },
     );
     io.observe(wrap);
 
@@ -386,41 +369,15 @@ export function HeroShaderEmblem() {
       prev = now;
       if (!prefersReduced) elapsed += dt;
 
-      if (!state.dragging) {
-        // Gentle coasting inertia after releasing drag
-        const damping = Math.exp(-5.5 * dt);
-        state.velRoll *= damping;
-        state.velTilt *= damping;
-        if (Math.abs(state.velRoll) > 0.001) {
-          state.targetRoll += state.velRoll * dt;
-        }
-        if (Math.abs(state.velTilt) > 0.001) {
-          state.targetTilt += state.velTilt * dt;
-          if (state.targetTilt < MIN_TILT) {
-            state.targetTilt = MIN_TILT;
-            state.velTilt = 0;
-          } else if (state.targetTilt > MAX_TILT) {
-            state.targetTilt = MAX_TILT;
-            state.velTilt = 0;
-          }
-        }
-      }
-
-      const hoverSmooth = 1 - Math.exp(-7 * dt);
-      state.hoverX += (state.targetHoverX - state.hoverX) * hoverSmooth;
-      state.hoverY += (state.targetHoverY - state.hoverY) * hoverSmooth;
-
       const prevRoll = state.roll;
       const prevTilt = state.tilt;
-      const smooth = 1 - Math.exp(-13 * dt);
-      const goalRoll = state.targetRoll + state.hoverX * 0.09;
-      const goalTilt = Math.max(MIN_TILT, Math.min(MAX_TILT, state.targetTilt + state.hoverY * 0.07));
-      state.roll += (goalRoll - state.roll) * smooth;
-      state.tilt += (goalTilt - state.tilt) * smooth;
+      const smooth = 1 - Math.exp(-8.5 * dt);
+      state.roll += (state.targetRoll - state.roll) * smooth;
+      state.tilt += (state.targetTilt - state.tilt) * smooth;
 
       const motion = Math.hypot(state.roll - prevRoll, state.tilt - prevTilt) / Math.max(dt, 0.008);
-      const targetAberr = Math.min(0.95, 0.12 + motion * 0.4);
-      state.aberration += (targetAberr - state.aberration) * (1 - Math.exp(-9 * dt));
+      const targetAberr = Math.min(0.85, 0.12 + motion * 0.35);
+      state.aberration += (targetAberr - state.aberration) * (1 - Math.exp(-8 * dt));
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -444,12 +401,10 @@ export function HeroShaderEmblem() {
       io.disconnect();
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
-      wrap.removeEventListener('pointerdown', onPointerDown);
-      wrap.removeEventListener('pointermove', onPointerMove);
-      wrap.removeEventListener('pointerup', onPointerUp);
-      wrap.removeEventListener('pointercancel', onPointerUp);
-      wrap.removeEventListener('pointerleave', onPointerLeave);
-      wrap.removeEventListener('dblclick', onDoubleClick);
+      wrap.removeEventListener('touchstart', onTouchStart);
+      wrap.removeEventListener('touchmove', onTouchMove);
+      wrap.removeEventListener('touchend', onTouchEnd);
+      wrap.removeEventListener('touchcancel', onTouchEnd);
       gl.deleteBuffer(vbo);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);
@@ -459,14 +414,13 @@ export function HeroShaderEmblem() {
   return (
     <div
       ref={wrapRef}
-      style={{ cursor: fallback ? 'default' : 'grab' }}
-      className="relative flex aspect-square w-full max-w-[460px] items-center justify-center select-none touch-none lg:max-w-none"
+      className="relative flex aspect-square w-full max-w-[300px] items-center justify-center select-none sm:max-w-[390px] lg:max-w-none"
       aria-hidden="true"
     >
       {fallback ? (
         <svg viewBox="0 0 360 360" className="h-full w-full max-w-[400px] opacity-90" fill="none">
-          <ellipse cx="180" cy="180" rx="142" ry="34" transform="rotate(-12 180 180)" stroke="#8F8F9E" strokeWidth="1" />
-          <ellipse cx="180" cy="180" rx="108" ry="22" transform="rotate(-12 180 180)" stroke="#F3F3F6" strokeWidth="1.2" opacity="0.8" />
+          <ellipse cx="180" cy="180" rx="142" ry="62" transform="rotate(-12 180 180)" stroke="#8F8F9E" strokeWidth="1" />
+          <ellipse cx="180" cy="180" rx="108" ry="44" transform="rotate(-12 180 180)" stroke="#F3F3F6" strokeWidth="1.2" opacity="0.8" />
           <circle cx="180" cy="180" r="56" fill="#070709" stroke="#F3F3F6" strokeWidth="1.4" />
         </svg>
       ) : (

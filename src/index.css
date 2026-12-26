@@ -136,63 +136,48 @@
   outline: none;
 }
 
-.liquid-glass-bar {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+.minimal-nav-bar {
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: linear-gradient(
-    180deg,
-    rgba(24, 24, 32, 0.72) 0%,
-    rgba(12, 12, 18, 0.68) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 8px 28px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(15, 15, 19, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
-.liquid-glass-droplet {
-  position: absolute;
-  top: 50%;
-  left: 0;
+.minimal-nav-pill {
   border-radius: 9999px;
-  pointer-events: none;
-  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
   will-change: transform, width, opacity;
-  opacity: 0;
 }
 
-.liquid-glass-refract {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.06) 58%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
+@keyframes chromeFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(3deg);
+  }
 }
 
-.liquid-glass-sheen {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  pointer-events: none;
+.chrome-float {
+  animation-name: chromeFloat;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
 }
 
-.liquid-glass-rim {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+@media (prefers-reduced-motion: reduce) {
+  .chrome-float {
+    animation: none;
+  }
+  .minimal-nav-pill {
+    transition: opacity 150ms ease;
+  }
 }
 

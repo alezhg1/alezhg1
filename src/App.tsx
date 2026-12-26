@@ -242,20 +242,19 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Sticky borderless header with centered Liquid Glass navigation */}
+      {/* Sticky borderless header with centered minimal navigation capsule */}
       {introDone && (
-        <header className="sticky top-0 z-40 w-full bg-[#070709]/72 backdrop-blur-md">
-          <div className="relative grid h-[74px] w-full grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:gap-6 sm:px-8 lg:px-12 xl:px-16">
-            <a
-              href={buildHomePath('home')}
-              onClick={(e) => handleAnchorClick(e, 'home')}
-              className="justify-self-start font-display text-sm font-extrabold tracking-[0.18em] text-[#F3F3F6] whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
-            >
-              ALEZ
-            </a>
-
-            {activeProject ? (
-              <div className="col-span-2 flex items-center justify-end gap-5 shrink-0">
+        <header className="sticky top-0 z-40 w-full bg-[#070709]/80 backdrop-blur-md">
+          {activeProject ? (
+            <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-8 lg:px-12 xl:px-16">
+              <a
+                href={buildHomePath('home')}
+                onClick={(e) => handleAnchorClick(e, 'home')}
+                className="font-display text-sm font-extrabold tracking-[0.18em] text-[#F3F3F6] whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
+              >
+                ALEZ
+              </a>
+              <div className="flex items-center gap-4 sm:gap-6 shrink-0">
                 <a
                   href={buildHomePath('projects')}
                   onClick={(e) => {
@@ -264,7 +263,7 @@ export default function App() {
                       handleBackToPortfolio('projects');
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 transition-colors hover:text-[#F3F3F6]"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 transition-colors hover:text-[#F3F3F6]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   {t.menu.backToPortfolio}
@@ -280,29 +279,38 @@ export default function App() {
                   <span className={lang === 'en' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>EN</span>
                 </button>
               </div>
-            ) : (
-              <>
-                <div className="flex min-w-0 justify-center overflow-x-auto sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <LiquidGlassBar
-                    items={navLinks}
-                    activeId={activeSection}
-                    onSelect={navigateToSection}
-                    ariaLabel={t.navAria}
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setLang((prev) => (prev === 'ru' ? 'en' : 'ru'))}
-                  aria-label={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}
-                  className="hidden sm:inline-flex justify-self-end items-center font-mono text-[11px] font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 transition-colors hover:text-[#F3F3F6] cursor-pointer"
-                >
-                  <span className={lang === 'ru' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>RU</span>
-                  <span className="mx-1 text-[#3A3A4A]">/</span>
-                  <span className={lang === 'en' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>EN</span>
-                </button>
-              </>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="grid w-full grid-cols-[1fr_auto] items-center gap-y-2.5 px-4 py-3 sm:h-[72px] sm:grid-cols-[1fr_auto_1fr] sm:gap-x-6 sm:gap-y-0 sm:px-8 sm:py-0 lg:px-12 xl:px-16">
+              <a
+                href={buildHomePath('home')}
+                onClick={(e) => handleAnchorClick(e, 'home')}
+                className="justify-self-start font-display text-sm font-extrabold tracking-[0.18em] text-[#F3F3F6] whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
+              >
+                ALEZ
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setLang((prev) => (prev === 'ru' ? 'en' : 'ru'))}
+                aria-label={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}
+                className="justify-self-end sm:order-3 inline-flex items-center font-mono text-[11px] font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 transition-colors hover:text-[#F3F3F6] cursor-pointer"
+              >
+                <span className={lang === 'ru' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>RU</span>
+                <span className="mx-1 text-[#3A3A4A]">/</span>
+                <span className={lang === 'en' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>EN</span>
+              </button>
+
+              <div className="col-span-2 flex min-w-0 justify-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-2 sm:col-span-1 sm:overflow-visible">
+                <LiquidGlassBar
+                  items={navLinks}
+                  activeId={activeSection}
+                  onSelect={navigateToSection}
+                  ariaLabel={t.navAria}
+                />
+              </div>
+            </div>
+          )}
         </header>
       )}
 

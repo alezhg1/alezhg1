@@ -102,8 +102,8 @@ export const COPY: Record<Lang, SiteCopy> = {
     },
     skipAnim: 'Skip',
     hero: {
-      meta: 'Хлистунов Артём · 17 лет · Москва',
-      title: 'R&D инженер',
+      meta: 'R&D инженер · 17 лет · Москва',
+      title: 'Хлистунов Артём',
       bio: 'Занимаюсь проектированием защищённых программных систем, численным моделированием физических процессов и прикладным машинным обучением. Работаю на стыке системного программирования (Linux, Rust, C++), информационной безопасности, математики и ИИ — от сборки кастомных ОС и криптографических архитектур до релятивистских шейдерных симуляций, локального дообучения языковых моделей и автономных веб-приложений.',
       viewProjects: 'Смотреть проекты',
       writeTelegram: 'Написать в Telegram',
@@ -426,8 +426,8 @@ export const COPY: Record<Lang, SiteCopy> = {
     },
     skipAnim: 'Skip',
     hero: {
-      meta: 'Artem Khlistunov · 17 · Moscow',
-      title: 'R&D Engineer',
+      meta: 'R&D Engineer · 17 · Moscow',
+      title: 'Artem Khlistunov',
       bio: 'I design security-hardened software systems, run numerical simulations of physical processes, and build applied machine learning tools. Working at the intersection of systems programming (Linux, Rust, C++), information security, mathematics, and AI — from custom operating systems and cryptographic architectures to relativistic shader simulations, local LLM fine-tuning, and offline-first web applications.',
       viewProjects: 'View projects',
       writeTelegram: 'Message on Telegram',
