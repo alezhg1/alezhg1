@@ -38,14 +38,6 @@ const PROJECTS = [
       'Автономное локальное веб-приложение для ведения базы знаний, бесконечных досок, 3D-графа связей, календаря привычек и криптографически защищённого хранилища данных без сторонних серверов.',
   },
   {
-    id: 'my-achievements',
-    title: 'Мои достижения',
-    type: 'WebApplication',
-    keyStack: 'Python · Django · Telegram Bot',
-    summary:
-      'Веб-система на Django с ролевой моделью доступа (ученики, учителя, администраторы), аналитикой прогресса по классам, кастомной админ-панелью и интеграцией с Telegram-ботом.',
-  },
-  {
     id: 'void',
     title: 'VOID',
     type: 'SoftwareSourceCode',
@@ -196,7 +188,7 @@ export const SEO_ROUTES: SeoRouteDef[] = [
     changefreq: 'weekly',
     title: 'ALEZ — R&D инженер | Портфолио и проекты (alezhg1)',
     description:
-      'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, VOID. Системное программирование, OSINT, ИИ и безопасность.',
+      'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, VOID. Системное программирование, OSINT, ИИ и безопасность.',
     buildJsonLd: (siteUrl) => ({
       '@context': 'https://schema.org',
       '@graph': [
@@ -207,7 +199,7 @@ export const SEO_ROUTES: SeoRouteDef[] = [
           url: siteUrl,
           name: 'ALEZ — R&D инженер | Портфолио и проекты (alezhg1)',
           description:
-            'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, VOID.',
+            'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, VOID.',
           inLanguage: ['ru', 'en'],
           mainEntity: { '@id': `${siteUrl}#person` },
           hasPart: PROJECTS.map((p) => ({

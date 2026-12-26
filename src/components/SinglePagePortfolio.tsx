@@ -169,18 +169,12 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
             {t.projects.title}
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-6 md:grid-cols-2 lg:grid-cols-6">
-            {t.projects.items.map((project, idx) => (
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-6 md:grid-cols-2">
+            {t.projects.items.map((project) => (
               <ProjectCard
                 key={project.id}
                 project={project}
-                spanClass={
-                  idx < 2
-                    ? 'lg:col-span-3'
-                    : idx === 4
-                      ? 'md:col-span-2 lg:col-span-2'
-                      : 'lg:col-span-2'
-                }
+                spanClass=""
                 openShort={t.projects.openShort}
                 previewAlt={t.projects.previewAlt}
                 onOpenProject={onOpenProject}

@@ -16,7 +16,7 @@ export interface ProjectTranslation {
   summary: string;
   keyStack: string;
   stackTags: string[];
-  visual: 'gargantua' | 'neuro' | 'achievements' | 'shield' | 'void';
+  visual: 'gargantua' | 'neuro' | 'shield' | 'void';
   sections: ProjectDetailSection[];
 }
 
@@ -250,39 +250,6 @@ export const COPY: Record<Lang, SiteCopy> = {
                 'Шифрование чувствительных разделов по стандарту AES-256-GCM с выводом ключей через scrypt / PBKDF2.',
                 'Проверка целостности и нулевая телеметрия: никаких сторонних трекеров и скрытых запросов.',
                 'Резервное копирование в зашифрованный локальный архив с восстановлением без зависимости от сервера.',
-              ],
-            },
-          ],
-        },
-        {
-          id: 'my-achievements',
-          slug: 'my-achievements',
-          folder: 'my_achievements',
-          title: 'Мои достижения',
-          summary:
-            'Веб-система на Django с ролевой моделью доступа (ученики, учителя, администраторы), аналитикой прогресса по классам, кастомной админ-панелью и интеграцией с Telegram-ботом.',
-          keyStack: 'Python · Django · Telegram Bot',
-          stackTags: ['Python', 'Django', 'SQLite', 'RBAC', 'REST API', 'Telegram Bot'],
-          visual: 'achievements',
-          sections: [
-            {
-              heading: 'Назначение системы',
-              body: 'Веб-платформа для системного учёта учебных достижений, конкурсных результатов и портфолио учащихся. Заменяет разрозненные таблицы единым защищённым реестром с прозрачным разграничением прав.',
-            },
-            {
-              heading: 'Ролевая модель и аналитика',
-              bullets: [
-                'Три независимых контура доступа (RBAC): ученики, преподаватели и администраторы с жёсткой валидацией прав на уровне представлений и API.',
-                'Сводная аналитика прогресса по классам, направлениям и временным периодам.',
-                'Кастомная панель администрирования для модерации заявок, экспорта отчётов и управления справочниками.',
-                'Интеграция с Telegram-ботом для оперативных уведомлений о статусе подтверждения и новых событиях.',
-              ],
-            },
-            {
-              heading: 'Безопасность и эксплуатация',
-              bullets: [
-                'Защита форм, заголовки CSP, разграничение пользовательских загрузок и аудит ключевых действий.',
-                'Адаптивный интерфейс для комфортной работы как с рабочих станций, так и со смартфонов.',
               ],
             },
           ],
@@ -618,39 +585,6 @@ export const COPY: Record<Lang, SiteCopy> = {
                 'AES-256-GCM encryption for sensitive vaults with scrypt / PBKDF2 key derivation.',
                 'Integrity verification and strict zero-telemetry architecture.',
                 'Self-contained encrypted local archive backups.',
-              ],
-            },
-          ],
-        },
-        {
-          id: 'my-achievements',
-          slug: 'my-achievements',
-          folder: 'my_achievements',
-          title: 'My Achievements',
-          summary:
-            'Django web platform with role-based access control (students, teachers, administrators), class-level progress analytics, a custom admin panel, and Telegram bot integration.',
-          keyStack: 'Python · Django · Telegram Bot',
-          stackTags: ['Python', 'Django', 'SQLite', 'RBAC', 'REST API', 'Telegram Bot'],
-          visual: 'achievements',
-          sections: [
-            {
-              heading: 'Purpose',
-              body: 'Centralized web platform for recording student achievements, competition awards, and portfolios, replacing scattered spreadsheets with a structured, access-controlled system.',
-            },
-            {
-              heading: 'RBAC & Analytics',
-              bullets: [
-                'Three role tiers (students, teachers, administrators) enforced at both view and API layers.',
-                'Class-level progress dashboards and comparative reporting.',
-                'Custom admin interface for moderating submissions and exporting records.',
-                'Telegram bot integration for instant verification notifications.',
-              ],
-            },
-            {
-              heading: 'Security & UX',
-              bullets: [
-                'Strict CSP headers, validated uploads, and audit trails for sensitive actions.',
-                'Responsive interface tailored for both desktop administration and mobile access.',
               ],
             },
           ],

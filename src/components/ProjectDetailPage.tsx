@@ -127,18 +127,6 @@ export function ProjectFallbackVisual({
       </svg>
     );
   }
-  if (visual === 'achievements') {
-    return (
-      <svg viewBox="0 0 180 100" className="h-24 w-auto opacity-85 transition-transform duration-300 group-hover:scale-105" fill="none" aria-hidden="true">
-        <line x1="28" y1="80" x2="152" y2="80" stroke="#3E3E4C" strokeWidth="0.9" />
-        <rect x="42" y="56" width="16" height="24" rx="2" stroke="#8F8F9E" strokeWidth="1" />
-        <rect x="70" y="42" width="16" height="38" rx="2" stroke="#B2B2BE" strokeWidth="1" />
-        <rect x="98" y="30" width="16" height="50" rx="2" stroke="#D0D0D8" strokeWidth="1" />
-        <rect x="126" y="18" width="16" height="62" rx="2" stroke="#F3F3F6" strokeWidth="1.1" />
-        <path d="M50 48 L78 34 L106 23 L134 11" stroke="#F3F3F6" strokeWidth="0.9" strokeOpacity="0.55" />
-      </svg>
-    );
-  }
   return (
     <svg viewBox="0 0 180 100" className="h-24 w-auto opacity-85 transition-transform duration-300 group-hover:scale-105" fill="none" aria-hidden="true">
       <circle cx="90" cy="50" r="32" stroke="#5A5A6A" strokeWidth="0.9" strokeDasharray="4 4" />
