@@ -155,27 +155,7 @@
   will-change: transform, width, opacity;
 }
 
-@keyframes chromeFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-3deg);
-  }
-  50% {
-    transform: translate3d(0, -14px, 0) rotate(3deg);
-  }
-}
-
-.chrome-float {
-  animation-name: chromeFloat;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .chrome-float {
-    animation: none;
-  }
   .minimal-nav-pill {
     transition: opacity 150ms ease;
   }

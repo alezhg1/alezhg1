@@ -77,9 +77,9 @@ export default defineConfig(({command}) => {
             return null;
           }
           const rootDir = path.resolve(__dirname, 'public/assets/project_assets');
-          const imgExtRe = /\.(png|jpe?g|webp|gif|avif)$/i;
-          const previewRe = /^preview\.(png|jpe?g|webp|gif|avif)$/i;
-          const numberedRe = /^image(\d+)\.(png|jpe?g|webp|gif|avif)$/i;
+          const mediaExtRe = /\.(png|jpe?g|webp|gif|avif|mp4|webm|mov|m4v|ogv)$/i;
+          const previewRe = /^preview\.(png|jpe?g|webp|gif|avif|mp4|webm|mov|m4v|ogv)$/i;
+          const numberedRe = /^(?:image|video|media)(\d+)\.(png|jpe?g|webp|gif|avif|mp4|webm|mov|m4v|ogv)$/i;
           const manifest: Record<string, {preview: string | null; images: string[]}> = {};
 
           if (fs.existsSync(rootDir)) {
@@ -88,7 +88,7 @@ export default defineConfig(({command}) => {
               const folderPath = path.join(rootDir, entry.name);
               const files = fs
                 .readdirSync(folderPath, {withFileTypes: true})
-                .filter((f) => f.isFile() && imgExtRe.test(f.name))
+                .filter((f) => f.isFile() && mediaExtRe.test(f.name))
                 .map((f) => f.name);
 
               const preview = files.find((f) => previewRe.test(f)) ?? null;

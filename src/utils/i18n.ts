@@ -103,7 +103,7 @@ export const COPY: Record<Lang, SiteCopy> = {
     skipAnim: 'Skip',
     hero: {
       meta: 'R&D инженер · 17 лет · Москва',
-      title: 'Хлистунов Артём',
+      title: 'ALEZ',
       bio: 'Занимаюсь проектированием защищённых программных систем, численным моделированием физических процессов и прикладным машинным обучением. Работаю на стыке системного программирования (Linux, Rust, C++), информационной безопасности, математики и ИИ — от сборки кастомных ОС и криптографических архитектур до релятивистских шейдерных симуляций, локального дообучения языковых моделей и автономных веб-приложений.',
       viewProjects: 'Смотреть проекты',
       writeTelegram: 'Написать в Telegram',
@@ -402,8 +402,8 @@ export const COPY: Record<Lang, SiteCopy> = {
       title: 'Контакт',
       subtitle:
         'Открыт к обсуждению любых вопросов и задач, продуктовых прототипов и готовых систем',
-      nameLabel: 'Имя',
-      name: 'Хлистунов Артём',
+      nameLabel: 'Ник',
+      name: 'ALEZ',
       roleLabel: 'Роль',
       role: 'R&D Engineer',
       write: 'Написать',
@@ -412,7 +412,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       copied: 'Скопировано',
     },
     footer: {
-      copyright: '© 2026 ALEZ · Хлистунов Артём',
+      copyright: '© 2026 ALEZ',
     },
   },
   en: {
@@ -427,7 +427,7 @@ export const COPY: Record<Lang, SiteCopy> = {
     skipAnim: 'Skip',
     hero: {
       meta: 'R&D Engineer · 17 · Moscow',
-      title: 'Artem Khlistunov',
+      title: 'ALEZ',
       bio: 'I design security-hardened software systems, run numerical simulations of physical processes, and build applied machine learning tools. Working at the intersection of systems programming (Linux, Rust, C++), information security, mathematics, and AI — from custom operating systems and cryptographic architectures to relativistic shader simulations, local LLM fine-tuning, and offline-first web applications.',
       viewProjects: 'View projects',
       writeTelegram: 'Message on Telegram',
@@ -725,8 +725,8 @@ export const COPY: Record<Lang, SiteCopy> = {
     contact: {
       title: 'Contact',
       subtitle: 'Open to discussing engineering challenges, product prototypes, and production systems',
-      nameLabel: 'Name',
-      name: 'Artem Khlistunov',
+      nameLabel: 'Handle',
+      name: 'ALEZ',
       roleLabel: 'Role',
       role: 'R&D Engineer',
       write: 'Email',
@@ -735,7 +735,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       copied: 'Copied',
     },
     footer: {
-      copyright: '© 2026 ALEZ · Artem Khlistunov',
+      copyright: '© 2026 ALEZ',
     },
   },
 };

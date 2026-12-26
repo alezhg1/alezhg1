@@ -8,6 +8,12 @@ import { buildHomePath, getAppBasePath } from '../utils/seo';
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|ogv)(?:\?.*)?$/i;
+
+export function isVideoAsset(url: string): boolean {
+  return VIDEO_EXT_RE.test(url);
+}
+
 export function resolveProjectAssetFolder(project: ProjectTranslation): string | null {
   if (projectAssets[project.folder]) return project.folder;
   if (projectAssets[project.slug]) return project.slug;
@@ -187,6 +193,10 @@ export function ProjectDetailPage({ project, lang, onBack }: ProjectDetailPagePr
   }, [lightboxOpen, hasMultiple, validImages.length]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.target instanceof HTMLVideoElement) {
+      pointerStartXRef.current = null;
+      return;
+    }
     pointerStartXRef.current = e.clientX;
   };
 
@@ -244,22 +254,43 @@ export function ProjectDetailPage({ project, lang, onBack }: ProjectDetailPagePr
               className="group relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#1D1D26] bg-[#0F0F13] select-none touch-pan-y"
             >
               <AnimatePresence mode="wait">
-                <motion.img
-                  key={validImages[safeIndex]}
-                  src={validImages[safeIndex]}
-                  alt={`${project.title} — ${t.screenshotAlt} ${safeIndex + 1}`}
-                  referrerPolicy="no-referrer"
-                  initial={{ opacity: 0.25 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0.25 }}
-                  transition={{ duration: 0.2, ease: EASE_OUT }}
-                  onClick={() => setLightboxOpen(true)}
-                  onError={() =>
-                    setFailedUrls((prev) => ({ ...prev, [validImages[safeIndex]]: true }))
-                  }
-                  draggable={false}
-                  className="h-full w-full cursor-zoom-in object-cover"
-                />
+                {isVideoAsset(validImages[safeIndex]) ? (
+                  <motion.video
+                    key={validImages[safeIndex]}
+                    src={validImages[safeIndex]}
+                    controls
+                    playsInline
+                    muted
+                    loop
+                    autoPlay
+                    preload="metadata"
+                    initial={{ opacity: 0.25 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.25 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    onError={() =>
+                      setFailedUrls((prev) => ({ ...prev, [validImages[safeIndex]]: true }))
+                    }
+                    className="h-full w-full bg-[#070709] object-contain"
+                  />
+                ) : (
+                  <motion.img
+                    key={validImages[safeIndex]}
+                    src={validImages[safeIndex]}
+                    alt={`${project.title} — ${t.screenshotAlt} ${safeIndex + 1}`}
+                    referrerPolicy="no-referrer"
+                    initial={{ opacity: 0.25 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.25 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    onClick={() => setLightboxOpen(true)}
+                    onError={() =>
+                      setFailedUrls((prev) => ({ ...prev, [validImages[safeIndex]]: true }))
+                    }
+                    draggable={false}
+                    className="h-full w-full cursor-zoom-in object-cover"
+                  />
+                )}
               </AnimatePresence>
 
               {hasMultiple && (
@@ -403,18 +434,34 @@ export function ProjectDetailPage({ project, lang, onBack }: ProjectDetailPagePr
               </>
             )}
 
-            <motion.img
-              key={`lb-${validImages[safeIndex]}`}
-              src={validImages[safeIndex]}
-              alt={`${project.title} — ${t.screenshotAlt} ${safeIndex + 1}`}
-              referrerPolicy="no-referrer"
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[85vh] max-w-[92vw] rounded-2xl border border-[#1D1D26] bg-[#0F0F13] object-contain"
-            />
+            {isVideoAsset(validImages[safeIndex]) ? (
+              <motion.video
+                key={`lb-${validImages[safeIndex]}`}
+                src={validImages[safeIndex]}
+                controls
+                playsInline
+                autoPlay
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.2, ease: EASE_OUT }}
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[85vh] max-w-[92vw] rounded-2xl border border-[#1D1D26] bg-[#0F0F13] object-contain"
+              />
+            ) : (
+              <motion.img
+                key={`lb-${validImages[safeIndex]}`}
+                src={validImages[safeIndex]}
+                alt={`${project.title} — ${t.screenshotAlt} ${safeIndex + 1}`}
+                referrerPolicy="no-referrer"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.2, ease: EASE_OUT }}
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[85vh] max-w-[92vw] rounded-2xl border border-[#1D1D26] bg-[#0F0F13] object-contain"
+              />
+            )}
           </motion.div>
         )}
       </AnimatePresence>

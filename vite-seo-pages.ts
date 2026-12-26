@@ -149,12 +149,11 @@ function personEntity(siteUrl: string) {
     '@type': 'Person',
     '@id': `${siteUrl}#person`,
     name: 'ALEZ',
-    alternateName: ['alezhg1', 'Хлистунов Артём', 'Artem Khlistunov'],
+    alternateName: ['alezhg1'],
     jobTitle: 'R&D Engineer',
     description: BIO,
     url: siteUrl,
     image: `${siteUrl}og-image.jpg`,
-    email: 'mailto:azimovroon@gmail.com',
     sameAs: ['https://github.com/alezhg1', 'https://t.me/newzellandtg'],
     knowsAbout: [
       ...PROJECTS.map((p) => p.title),
@@ -197,7 +196,7 @@ export const SEO_ROUTES: SeoRouteDef[] = [
     changefreq: 'weekly',
     title: 'ALEZ — R&D инженер | Портфолио и проекты (alezhg1)',
     description:
-      'Портфолио Хлистунова Артёма (ALEZ / alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
+      'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
     buildJsonLd: (siteUrl) => ({
       '@context': 'https://schema.org',
       '@graph': [
@@ -208,7 +207,7 @@ export const SEO_ROUTES: SeoRouteDef[] = [
           url: siteUrl,
           name: 'ALEZ — R&D инженер | Портфолио и проекты (alezhg1)',
           description:
-            'Портфолио Хлистунова Артёма (ALEZ / alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod.',
+            'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod.',
           inLanguage: ['ru', 'en'],
           mainEntity: { '@id': `${siteUrl}#person` },
           hasPart: PROJECTS.map((p) => ({
@@ -224,8 +223,8 @@ export const SEO_ROUTES: SeoRouteDef[] = [
       wrapFallback(
         basePrefix,
         `<section id="home">
-            <p style="color:#8F8F9E;">Хлистунов Артём · 17 лет · Москва</p>
-            <h1 style="color:#F3F3F6;font-size:2.2rem;">R&amp;D инженер</h1>
+            <p style="color:#8F8F9E;">R&amp;D инженер · 17 лет · Москва</p>
+            <h1 style="color:#F3F3F6;font-size:2.2rem;">ALEZ</h1>
             <p>${BIO}</p>
           </section>
           <section id="projects" style="margin-top:40px;border-top:1px solid #1D1D26;padding-top:24px;">
@@ -256,9 +255,8 @@ export const SEO_ROUTES: SeoRouteDef[] = [
             <h2 style="color:#F3F3F6;">Контакт</h2>
             <p>Открыт к обсуждению любых вопросов и задач, продуктовых прототипов и готовых систем.</p>
             <ul>
-              <li>Имя: Хлистунов Артём</li>
+              <li>Ник: ALEZ</li>
               <li>Роль: R&amp;D Engineer</li>
-              <li>Email: <a href="mailto:azimovroon@gmail.com" style="color:#F3F3F6;">azimovroon@gmail.com</a></li>
               <li>Telegram: <a href="https://t.me/newzellandtg" style="color:#F3F3F6;">@newzellandtg</a></li>
               <li>GitHub: <a href="https://github.com/alezhg1" style="color:#F3F3F6;">https://github.com/alezhg1</a></li>
             </ul>

@@ -6,8 +6,8 @@ const BASE_TITLES: Record<Lang, string> = {
 };
 
 const BASE_DESCRIPTIONS: Record<Lang, string> = {
-  ru: 'Портфолио Хлистунова Артёма (ALEZ / alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
-  en: 'Portfolio of Artem Khlistunov (ALEZ / alezhg1), R&D Engineer: Gargantua, Grail OS, PSYCHOLOG, My Achievements, apathy_mod. Systems engineering, AI, and security.',
+  ru: 'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
+  en: 'Portfolio of ALEZ (alezhg1), R&D Engineer: Gargantua, Grail OS, PSYCHOLOG, My Achievements, apathy_mod. Systems engineering, AI, and security.',
 };
 
 const KNOWN_ANCHORS = new Set(['home', 'projects', 'achievements', 'stack', 'contact']);

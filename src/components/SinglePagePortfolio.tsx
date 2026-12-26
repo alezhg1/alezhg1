@@ -3,9 +3,8 @@ import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { COPY, type Lang, type ProjectTranslation } from '../utils/i18n';
 import { buildProjectPath } from '../utils/seo';
-import { SectionChromeIcons } from './FloatingChromeDecor';
 import { HeroShaderEmblem } from './HeroShaderEmblem';
-import { getProjectPreviewUrl, ProjectFallbackVisual } from './ProjectDetailPage';
+import { getProjectPreviewUrl, isVideoAsset, ProjectFallbackVisual } from './ProjectDetailPage';
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
@@ -14,7 +13,6 @@ interface SinglePagePortfolioProps {
   onOpenProject: (slug: string) => void;
 }
 
-const CONTACT_EMAIL = 'azimovroon@gmail.com';
 const CONTACT_TELEGRAM_HANDLE = '@newzellandtg';
 const CONTACT_TELEGRAM_URL = 'https://t.me/newzellandtg';
 const CONTACT_GITHUB_URL = 'https://github.com/alezhg1';
@@ -48,15 +46,28 @@ function ProjectCard({
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#1D1D26] bg-[#09090C]">
         {previewUrl && !imgFailed ? (
-          <img
-            src={previewUrl}
-            alt={`${project.title} — ${previewAlt}`}
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            decoding="async"
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-          />
+          isVideoAsset(previewUrl) ? (
+            <video
+              src={previewUrl}
+              muted
+              loop
+              playsInline
+              autoPlay
+              preload="metadata"
+              onError={() => setImgFailed(true)}
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            />
+          ) : (
+            <img
+              src={previewUrl}
+              alt={`${project.title} — ${previewAlt}`}
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgFailed(true)}
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            />
+          )
         ) : (
           <div className="flex h-full w-full items-center justify-center p-6">
             <ProjectFallbackVisual visual={project.visual} title={project.title} />
@@ -84,9 +95,9 @@ function ProjectCard({
 
 export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolioProps) {
   const t = COPY[lang];
-  const [copiedKey, setCopiedKey] = useState<'email' | 'telegram' | 'github' | null>(null);
+  const [copiedKey, setCopiedKey] = useState<'telegram' | 'github' | null>(null);
 
-  const handleCopy = async (key: 'email' | 'telegram' | 'github', value: string) => {
+  const handleCopy = async (key: 'telegram' | 'github', value: string) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedKey(key);
@@ -153,7 +164,6 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
 
       {/* Section 2: Projects (#projects) */}
       <section id="projects" className="relative w-full border-t border-[#1D1D26]">
-        <SectionChromeIcons theme="projects" />
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
           <h2 className="text-center font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
             {t.projects.title}
@@ -182,7 +192,6 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
 
       {/* Section 3: Achievements & Conferences (#achievements) */}
       <section id="achievements" className="relative w-full border-t border-[#1D1D26]">
-        <SectionChromeIcons theme="achievements" />
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
           <h2 className="text-center font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
             {t.achievements.title}
@@ -206,7 +215,6 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
 
       {/* Section 4: Tech Stack (#stack) */}
       <section id="stack" className="relative w-full border-t border-[#1D1D26]">
-        <SectionChromeIcons theme="stack" />
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
           <h2 className="text-center font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
             {t.stack.title}
@@ -259,14 +267,13 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
 
       {/* Section 5: Contact (#contact) */}
       <section id="contact" className="relative w-full border-t border-[#1D1D26]">
-        <SectionChromeIcons theme="contact" />
         <div className="mx-auto w-full max-w-6xl px-4 py-16 pb-20 sm:px-8 sm:py-24 sm:pb-28">
           <h2 className="text-center font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
             {t.contact.title}
           </h2>
 
           <div className="mt-8 divide-y divide-[#1D1D26] border-y border-[#1D1D26] sm:mt-10">
-            {/* Row 1: Name */}
+            {/* Row 1: Handle */}
             <div className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[150px_1fr_auto] sm:items-center sm:gap-6 sm:py-5">
               <span className="text-xs text-[#8F8F9E] sm:text-sm">{t.contact.nameLabel}</span>
               <span className="text-[15px] font-medium text-[#F3F3F6]">{t.contact.name}</span>
@@ -280,35 +287,7 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
               <span className="hidden sm:block" />
             </div>
 
-            {/* Row 3: Email */}
-            <div className="grid grid-cols-1 gap-2.5 py-4 sm:grid-cols-[150px_1fr_auto] sm:items-center sm:gap-6 sm:py-5">
-              <span className="text-xs text-[#8F8F9E] sm:text-sm">Email</span>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="w-fit break-all font-mono text-[13px] font-medium text-[#F3F3F6] transition-colors hover:text-white hover:underline hover:underline-offset-4 sm:text-sm"
-              >
-                {CONTACT_EMAIL}
-              </a>
-              <button
-                type="button"
-                onClick={() => handleCopy('email', CONTACT_EMAIL)}
-                className="site-btn-compact w-fit"
-              >
-                {copiedKey === 'email' ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    {t.contact.copied}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    {t.contact.copy}
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Row 4: Telegram */}
+            {/* Row 3: Telegram */}
             <div className="grid grid-cols-1 gap-2.5 py-4 sm:grid-cols-[150px_1fr_auto] sm:items-center sm:gap-6 sm:py-5">
               <span className="text-xs text-[#8F8F9E] sm:text-sm">Telegram</span>
               <a
