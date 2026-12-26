@@ -170,12 +170,6 @@ export const COPY: Record<Lang, SiteCopy> = {
           id: 'grail-os',
           slug: 'grail-os',
           folder: 'grail',
-          remoteImages: [
-            'https://github.com/user-attachments/assets/f6285c03-5f80-456c-829e-e6b3dde066e3',
-            'https://github.com/user-attachments/assets/230ba5c5-ba60-4857-8164-c31cf9173ce4',
-            'https://github.com/user-attachments/assets/b8807f44-aeb7-4ada-9176-38932bffd00c',
-            'https://github.com/user-attachments/assets/076f3f0c-e9f1-4784-8e58-5f1c4de3ce74',
-          ],
           title: 'Grail OS',
           summary:
             'Экспериментальная x86_64 операционная система на кастомном ядре Linux 6.12.5 с Wayland-композитором на Rust/Smithay и оболочкой на Slint UI, работающая полностью в оперативной памяти (~47 МБ в простое).',
@@ -505,12 +499,6 @@ export const COPY: Record<Lang, SiteCopy> = {
           id: 'grail-os',
           slug: 'grail-os',
           folder: 'grail',
-          remoteImages: [
-            'https://github.com/user-attachments/assets/f6285c03-5f80-456c-829e-e6b3dde066e3',
-            'https://github.com/user-attachments/assets/230ba5c5-ba60-4857-8164-c31cf9173ce4',
-            'https://github.com/user-attachments/assets/b8807f44-aeb7-4ada-9176-38932bffd00c',
-            'https://github.com/user-attachments/assets/076f3f0c-e9f1-4784-8e58-5f1c4de3ce74',
-          ],
           title: 'Grail OS',
           summary:
             'Experimental low-overhead x86_64 OS built on custom Linux 6.12.5, a native Rust/Smithay Wayland compositor, and a compiled Slint UI shell running entirely in RAM (~47 MB idle).',

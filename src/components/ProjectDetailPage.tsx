@@ -30,7 +30,8 @@ export function buildProjectAssetUrl(folder: string, filename: string): string {
 export function getProjectPreviewUrl(project: ProjectTranslation): string | null {
   const folder = resolveProjectAssetFolder(project);
   if (folder) {
-    const filename = projectAssets[folder]?.preview ?? null;
+    const entry = projectAssets[folder];
+    const filename = entry?.preview ?? entry?.images?.[0] ?? null;
     if (filename) return buildProjectAssetUrl(folder, filename);
   }
   return project.remoteImages?.[0] ?? null;
