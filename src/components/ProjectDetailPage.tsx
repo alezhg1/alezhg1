@@ -227,19 +227,11 @@ export function ProjectDetailPage({ project, lang, onBack }: ProjectDetailPagePr
         {t.backToProjects}
       </a>
 
-      {/* Header: title + unboxed key stack metadata */}
+      {/* Header: title */}
       <header className="mb-8">
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#F3F3F6] sm:text-4xl">
           {project.title}
         </h1>
-        <p className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[#8F8F9E]">
-          {project.stackTags.map((tag, i) => (
-            <span key={tag} className="inline-flex items-center gap-2.5 whitespace-nowrap">
-              {i > 0 && <span aria-hidden="true" className="text-[#3E3E4E]">·</span>}
-              <span>{tag}</span>
-            </span>
-          ))}
-        </p>
       </header>
 
       {/* Screenshot Carousel strictly at the top (before main text) */}

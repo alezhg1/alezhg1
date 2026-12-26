@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { IntroSandCanvas } from './components/IntroSandCanvas';
+import { LiquidGlassBar } from './components/LiquidGlassBar';
 import { ProjectDetailPage } from './components/ProjectDetailPage';
 import { SinglePagePortfolio } from './components/SinglePagePortfolio';
 import { COPY, type Lang } from './utils/i18n';
@@ -46,6 +47,7 @@ export default function App() {
   const [projectSlug, setProjectSlug] = useState<string | null>(initialRoute.projectSlug);
   const [lang, setLang] = useState<Lang>(getInitialLang);
   const [wordmarkSize, setWordmarkSize] = useState<number>(() => computeWordmarkFontSize());
+  const [activeSection, setActiveSection] = useState<'projects' | 'achievements' | 'stack' | 'contact' | null>(null);
 
   const t = COPY[lang];
 
@@ -158,11 +160,65 @@ export default function App() {
     }
   };
 
-  const navLinks = [
-    { id: 'projects', label: t.menu.projects },
-    { id: 'achievements', label: t.menu.achievements },
-    { id: 'stack', label: t.menu.stack },
-    { id: 'contact', label: t.menu.contact },
+  // Track visible section so the centered glass pill highlights the active link
+  useEffect(() => {
+    if (!introDone || projectSlug) {
+      setActiveSection(null);
+      return;
+    }
+    const ids: Array<'home' | 'projects' | 'achievements' | 'stack' | 'contact'> = [
+      'home',
+      'projects',
+      'achievements',
+      'stack',
+      'contact',
+    ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        const id = visible.target.id;
+        setActiveSection(
+          id === 'projects' || id === 'achievements' || id === 'stack' || id === 'contact'
+            ? id
+            : null,
+        );
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [introDone, projectSlug]);
+
+  const navigateToSection = useCallback(
+    (anchor: string) => {
+      if (projectSlug) {
+        handleBackToPortfolio(anchor);
+        return;
+      }
+      const target = document.getElementById(anchor);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        window.history.replaceState(null, '', buildHomePath(anchor));
+      }
+    },
+    [projectSlug, handleBackToPortfolio],
+  );
+
+  const navLinks: Array<{
+    id: 'projects' | 'achievements' | 'stack' | 'contact';
+    label: string;
+    href: string;
+  }> = [
+    { id: 'projects', label: t.menu.projects, href: '#projects' },
+    { id: 'achievements', label: t.menu.achievements, href: '#achievements' },
+    { id: 'stack', label: t.menu.stack, href: '#stack' },
+    { id: 'contact', label: t.menu.contact, href: '#contact' },
   ];
 
   return (
@@ -186,20 +242,20 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Sticky 3-zone dark minimalist header */}
+      {/* Sticky borderless header with centered Liquid Glass navigation */}
       {introDone && (
-        <header className="sticky top-0 z-40 w-full border-b border-[#1D1D26] bg-[#070709]/88 backdrop-blur-md">
-          <div className="flex h-16 w-full items-center justify-between gap-6 px-5 sm:px-8 lg:px-12 xl:px-16">
+        <header className="sticky top-0 z-40 w-full bg-[#070709]/72 backdrop-blur-md">
+          <div className="relative grid h-[74px] w-full grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:gap-6 sm:px-8 lg:px-12 xl:px-16">
             <a
               href={buildHomePath('home')}
               onClick={(e) => handleAnchorClick(e, 'home')}
-              className="font-display text-sm font-extrabold tracking-[0.18em] text-[#F3F3F6] whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
+              className="justify-self-start font-display text-sm font-extrabold tracking-[0.18em] text-[#F3F3F6] whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
             >
               ALEZ
             </a>
 
             {activeProject ? (
-              <div className="flex items-center gap-5 shrink-0">
+              <div className="col-span-2 flex items-center justify-end gap-5 shrink-0">
                 <a
                   href={buildHomePath('projects')}
                   onClick={(e) => {
@@ -225,33 +281,26 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-5 sm:gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <nav
-                  aria-label={t.navAria}
-                  className="flex items-center gap-4 sm:gap-7"
-                >
-                  {navLinks.map((link) => (
-                    <a
-                      key={link.id}
-                      href={`#${link.id}`}
-                      onClick={(e) => handleAnchorClick(e, link.id)}
-                      className="text-xs sm:text-[13.5px] font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#F3F3F6]"
-                    >
-                      {link.label}
-                    </a>
-                  ))}
-                </nav>
+              <>
+                <div className="flex min-w-0 justify-center overflow-x-auto sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <LiquidGlassBar
+                    items={navLinks}
+                    activeId={activeSection}
+                    onSelect={navigateToSection}
+                    ariaLabel={t.navAria}
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => setLang((prev) => (prev === 'ru' ? 'en' : 'ru'))}
                   aria-label={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}
-                  className="hidden sm:inline-flex items-center font-mono text-[11px] font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 border-l border-[#1D1D26] pl-5 transition-colors hover:text-[#F3F3F6] cursor-pointer"
+                  className="hidden sm:inline-flex justify-self-end items-center font-mono text-[11px] font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 transition-colors hover:text-[#F3F3F6] cursor-pointer"
                 >
                   <span className={lang === 'ru' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>RU</span>
                   <span className="mx-1 text-[#3A3A4A]">/</span>
                   <span className={lang === 'en' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>EN</span>
                 </button>
-              </div>
+              </>
             )}
           </div>
         </header>

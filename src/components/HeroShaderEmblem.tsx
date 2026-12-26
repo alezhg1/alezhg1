@@ -15,8 +15,8 @@ precision highp float;
 
 uniform vec2 uRes;
 uniform float uTime;
-uniform float uRoll;       // Natural 1:1 disk roll angle (radians)
-uniform float uTilt;       // Camera pitch: 0.12 (edge-on) .. 0.85 (top-down)
+uniform float uRoll;       // Free disk roll angle (radians)
+uniform float uTilt;       // Camera pitch: -0.82 (below disk) .. 0.0 (edge-on) .. +0.82 (above disk)
 uniform float uAberration;
 
 in vec2 vUv;
@@ -72,8 +72,10 @@ vec2 sampleBlackHole(vec2 p, float t, float roll, float tilt) {
   float photonRing = exp(-abs(d - (ehR + 0.012)) * 84.0) * 1.25 * beam;
   float innerRim = exp(-max(0.0, d - ehR) * 11.5) * 0.34 * outsideCore;
 
-  // Accretion disk smoothly pitching between edge-on and top-down
-  vec2 diskCoord = vec2(r.x, r.y / max(0.12, tilt));
+  // Smooth C-infinity crossing through edge-on horizon (tilt = 0) to below disk (tilt < 0)
+  float absTilt = abs(tilt);
+  float effTilt = sqrt(tilt * tilt + 0.036 * 0.036);
+  vec2 diskCoord = vec2(r.x, r.y / effTilt);
   float dDisk = length(diskCoord);
   float ang = atan(diskCoord.y, diskCoord.x);
 
@@ -81,14 +83,24 @@ vec2 sampleBlackHole(vec2 p, float t, float roll, float tilt) {
   float rings = 0.52 + 0.48 * sin(dDisk * 36.0 - t * 1.55 + swirl * 3.8);
   float diskBand = smoothstep(ehR + 0.015, ehR + 0.14, dDisk) * (1.0 - smoothstep(0.56, 0.92, dDisk));
 
-  // Front half crosses over the dark event horizon; back half is occulted behind it
-  float frontHalf = smoothstep(-0.08, 0.14, r.y / max(0.001, d));
+  // Above disk (tilt > 0): near half is bottom (r.y < 0); below disk (tilt < 0): near half is top (r.y > 0)
+  // At exact edge-on (tilt == 0): equatorial beam passes directly in front of the black hole shadow
+  float frontSign = smoothstep(-0.07, 0.07, tilt) * 2.0 - 1.0;
+  float yDir = -r.y / max(0.001, d);
+  float frontOcclusion = smoothstep(-0.08, 0.14, yDir * frontSign);
+  float frontHalf = mix(1.0, frontOcclusion, smoothstep(0.0, 0.14, absTilt));
+
+  // Subtle blazing equatorial glow right around edge-on so crossing the horizon looks crisp & continuous
+  float eqBand = exp(-abs(r.y) * 58.0) * smoothstep(0.92, 0.48, abs(r.x)) * (1.0 - smoothstep(0.0, 0.18, absTilt));
+  float eqBeam = 0.68 + 0.52 * (-r.x / max(0.08, abs(r.x) + 0.12));
+  float eqLine = eqBand * (0.45 + 0.75 * swirl) * eqBeam;
+
   float diskBeam = 0.6 + 0.56 * (-diskCoord.x / max(0.06, dDisk));
   float disk = diskBand * (0.28 + 0.92 * swirl * rings) * diskBeam * mix(outsideCore, 1.0, frontHalf);
 
-  // Gravitationally lensed upper & lower Einstein halo arcs fade cleanly as you pitch top-down
-  float lensFactor = smoothstep(0.76, 0.2, tilt);
-  vec2 lensCoord = vec2(r.x * 0.98, r.y * 1.04 - 0.015);
+  // Gravitationally lensed upper & lower Einstein halo arcs peak edge-on and fade toward top/bottom poles
+  float lensFactor = smoothstep(0.8, 0.18, absTilt);
+  vec2 lensCoord = vec2(r.x * 0.98, r.y * 1.04 - 0.015 * frontSign);
   float dLens = length(lensCoord);
   float arcMask = smoothstep(-0.04, 0.22, abs(r.y)) * lensFactor;
   float lensBand = exp(-abs(dLens - (ehR + 0.105)) * 24.0) * arcMask;
@@ -97,8 +109,9 @@ vec2 sampleBlackHole(vec2 p, float t, float roll, float tilt) {
 
   // Radial fade strictly keeps outer pixels at exact 0.0
   float outerFade = 1.0 - smoothstep(0.76, 0.98, length(p));
-  float lum = (photonRing + innerRim + disk * 0.86 + lensedHalo * 0.64) * outerFade;
-  return vec2(lum, insideCore * (1.0 - smoothstep(0.0, 0.5, frontHalf * diskBand)));
+  float lum = (photonRing + innerRim + disk * 0.86 + eqLine * 0.72 + lensedHalo * 0.66) * outerFade;
+  float frontCover = max(frontHalf * diskBand, eqBand * 0.9);
+  return vec2(lum, insideCore * (1.0 - smoothstep(0.0, 0.5, frontCover)));
 }
 
 void main() {
@@ -125,10 +138,8 @@ void main() {
 
 const DEFAULT_ROLL = -0.2;
 const DEFAULT_TILT = 0.25;
-const MIN_ROLL = -0.9;
-const MAX_ROLL = 0.9;
-const MIN_TILT = 0.12;
-const MAX_TILT = 0.8;
+const MIN_TILT = -0.82;
+const MAX_TILT = 0.82;
 
 export function HeroShaderEmblem() {
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -210,15 +221,22 @@ export function HeroShaderEmblem() {
 
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-    // Predictable, direct 1:1 drag state strictly scoped to the emblem while #home is visible
+    // Free orbital drag with damped inertia + subtle hover tilt scoped strictly to #home
     const state = {
       targetRoll: DEFAULT_ROLL,
       targetTilt: DEFAULT_TILT,
       roll: DEFAULT_ROLL,
       tilt: DEFAULT_TILT,
+      velRoll: 0,
+      velTilt: 0,
+      hoverX: 0,
+      hoverY: 0,
+      targetHoverX: 0,
+      targetHoverY: 0,
       dragging: false,
       lastPx: 0,
       lastPy: 0,
+      lastMoveTime: 0,
       aberration: 0.14,
     };
 
@@ -249,6 +267,9 @@ export function HeroShaderEmblem() {
       state.dragging = true;
       state.lastPx = e.clientX;
       state.lastPy = e.clientY;
+      state.lastMoveTime = performance.now();
+      state.velRoll = 0;
+      state.velTilt = 0;
       try {
         wrap.setPointerCapture(e.pointerId);
       } catch {
@@ -258,25 +279,47 @@ export function HeroShaderEmblem() {
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!isActive() || !state.dragging) return;
-      const dx = e.clientX - state.lastPx;
-      const dy = e.clientY - state.lastPy;
-      state.lastPx = e.clientX;
-      state.lastPy = e.clientY;
+      if (!isActive()) return;
+      if (state.dragging) {
+        const now = performance.now();
+        const dtMove = Math.max(0.008, (now - state.lastMoveTime) / 1000);
+        const dx = e.clientX - state.lastPx;
+        const dy = e.clientY - state.lastPy;
+        state.lastPx = e.clientX;
+        state.lastPy = e.clientY;
+        state.lastMoveTime = now;
 
-      // Natural 1:1 feel: horizontal drag tilts disk roll, vertical drag pitches inclination
-      const nextRoll = state.targetRoll + dx * 0.0045;
-      const nextTilt = state.targetTilt + dy * 0.0028;
-      state.targetRoll = Math.max(MIN_ROLL, Math.min(MAX_ROLL, nextRoll));
-      state.targetTilt = Math.max(MIN_TILT, Math.min(MAX_TILT, nextTilt));
+        const dRoll = dx * 0.0052;
+        const dTilt = dy * 0.0046;
+        state.targetRoll += dRoll;
+        state.targetTilt = Math.max(MIN_TILT, Math.min(MAX_TILT, state.targetTilt + dTilt));
+
+        state.velRoll = Math.max(-3.5, Math.min(3.5, dRoll / dtMove));
+        state.velTilt = Math.max(-2.6, Math.min(2.6, dTilt / dtMove));
+      } else {
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          state.targetHoverX = Math.max(-1, Math.min(1, nx));
+          state.targetHoverY = Math.max(-1, Math.min(1, ny));
+        }
+      }
     };
 
     const onPointerUp = (e: PointerEvent) => endDrag(e.pointerId);
+
+    const onPointerLeave = () => {
+      state.targetHoverX = 0;
+      state.targetHoverY = 0;
+    };
 
     const onDoubleClick = () => {
       if (!isActive()) return;
       state.targetRoll = DEFAULT_ROLL;
       state.targetTilt = DEFAULT_TILT;
+      state.velRoll = 0;
+      state.velTilt = 0;
     };
 
     // Listeners attached strictly to the black hole element (zero global window pointer listeners)
@@ -284,6 +327,7 @@ export function HeroShaderEmblem() {
     wrap.addEventListener('pointermove', onPointerMove);
     wrap.addEventListener('pointerup', onPointerUp);
     wrap.addEventListener('pointercancel', onPointerUp);
+    wrap.addEventListener('pointerleave', onPointerLeave);
     wrap.addEventListener('dblclick', onDoubleClick);
 
     const resize = () => {
@@ -342,14 +386,40 @@ export function HeroShaderEmblem() {
       prev = now;
       if (!prefersReduced) elapsed += dt;
 
+      if (!state.dragging) {
+        // Gentle coasting inertia after releasing drag
+        const damping = Math.exp(-5.5 * dt);
+        state.velRoll *= damping;
+        state.velTilt *= damping;
+        if (Math.abs(state.velRoll) > 0.001) {
+          state.targetRoll += state.velRoll * dt;
+        }
+        if (Math.abs(state.velTilt) > 0.001) {
+          state.targetTilt += state.velTilt * dt;
+          if (state.targetTilt < MIN_TILT) {
+            state.targetTilt = MIN_TILT;
+            state.velTilt = 0;
+          } else if (state.targetTilt > MAX_TILT) {
+            state.targetTilt = MAX_TILT;
+            state.velTilt = 0;
+          }
+        }
+      }
+
+      const hoverSmooth = 1 - Math.exp(-7 * dt);
+      state.hoverX += (state.targetHoverX - state.hoverX) * hoverSmooth;
+      state.hoverY += (state.targetHoverY - state.hoverY) * hoverSmooth;
+
       const prevRoll = state.roll;
       const prevTilt = state.tilt;
-      const smooth = 1 - Math.exp(-12 * dt);
-      state.roll += (state.targetRoll - state.roll) * smooth;
-      state.tilt += (state.targetTilt - state.tilt) * smooth;
+      const smooth = 1 - Math.exp(-13 * dt);
+      const goalRoll = state.targetRoll + state.hoverX * 0.09;
+      const goalTilt = Math.max(MIN_TILT, Math.min(MAX_TILT, state.targetTilt + state.hoverY * 0.07));
+      state.roll += (goalRoll - state.roll) * smooth;
+      state.tilt += (goalTilt - state.tilt) * smooth;
 
       const motion = Math.hypot(state.roll - prevRoll, state.tilt - prevTilt) / Math.max(dt, 0.008);
-      const targetAberr = Math.min(0.95, 0.12 + motion * 0.45);
+      const targetAberr = Math.min(0.95, 0.12 + motion * 0.4);
       state.aberration += (targetAberr - state.aberration) * (1 - Math.exp(-9 * dt));
 
       gl.clearColor(0, 0, 0, 0);
@@ -378,6 +448,7 @@ export function HeroShaderEmblem() {
       wrap.removeEventListener('pointermove', onPointerMove);
       wrap.removeEventListener('pointerup', onPointerUp);
       wrap.removeEventListener('pointercancel', onPointerUp);
+      wrap.removeEventListener('pointerleave', onPointerLeave);
       wrap.removeEventListener('dblclick', onDoubleClick);
       gl.deleteBuffer(vbo);
       gl.deleteVertexArray(vao);

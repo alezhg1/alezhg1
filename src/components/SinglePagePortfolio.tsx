@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { COPY, type Lang, type ProjectTranslation } from '../utils/i18n';
 import { buildProjectPath } from '../utils/seo';
 import { HeroShaderEmblem } from './HeroShaderEmblem';
@@ -165,7 +165,7 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
         id="projects"
         className="mx-auto w-full max-w-6xl border-t border-[#1D1D26] px-5 py-20 sm:px-8 sm:py-24"
       >
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
+        <h2 className="text-center font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
           {t.projects.title}
         </h2>
 
@@ -194,12 +194,9 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
         id="achievements"
         className="mx-auto w-full max-w-6xl border-t border-[#1D1D26] px-5 py-20 sm:px-8 sm:py-24"
       >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
-            {t.achievements.title}
-          </h2>
-          <p className="text-sm text-[#8F8F9E]">{t.achievements.subtitle}</p>
-        </div>
+        <h2 className="text-center font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
+          {t.achievements.title}
+        </h2>
 
         <ul className="mt-10 divide-y divide-[#1D1D26] border-y border-[#1D1D26]">
           {t.achievements.items.map((item) => (
@@ -221,12 +218,9 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
         id="stack"
         className="mx-auto w-full max-w-6xl border-t border-[#1D1D26] px-5 py-20 sm:px-8 sm:py-24"
       >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
-            {t.stack.title}
-          </h2>
-          <p className="text-sm text-[#8F8F9E]">{t.stack.subtitle}</p>
-        </div>
+        <h2 className="text-center font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
+          {t.stack.title}
+        </h2>
 
         <div className="mt-10 rounded-[16px] border border-[#1D1D26] bg-[#0F0F13] p-6 sm:p-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -275,12 +269,9 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
         id="contact"
         className="mx-auto w-full max-w-6xl border-t border-[#1D1D26] px-5 py-20 sm:px-8 sm:py-24"
       >
-        <div className="max-w-2xl">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
-            {t.contact.title}
-          </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#8F8F9E]">{t.contact.subtitle}</p>
-        </div>
+        <h2 className="text-center font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
+          {t.contact.title}
+        </h2>
 
         <div className="mt-10 divide-y divide-[#1D1D26] border-y border-[#1D1D26]">
           {/* Row 1: Name */}
@@ -306,29 +297,23 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
             >
               {CONTACT_EMAIL}
             </a>
-            <div className="flex flex-wrap items-center gap-2">
-              <a href={`mailto:${CONTACT_EMAIL}`} className="site-btn-compact">
-                <Mail className="h-3.5 w-3.5" />
-                {t.contact.write}
-              </a>
-              <button
-                type="button"
-                onClick={() => handleCopy('email', CONTACT_EMAIL)}
-                className="site-btn-compact"
-              >
-                {copiedKey === 'email' ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    {t.contact.copied}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    {t.contact.copy}
-                  </>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy('email', CONTACT_EMAIL)}
+              className="site-btn-compact w-fit"
+            >
+              {copiedKey === 'email' ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  {t.contact.copied}
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  {t.contact.copy}
+                </>
+              )}
+            </button>
           </div>
 
           {/* Row 4: Telegram */}
@@ -342,34 +327,23 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
             >
               {CONTACT_TELEGRAM_HANDLE}
             </a>
-            <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={CONTACT_TELEGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="site-btn-compact"
-              >
-                <ArrowUpRight className="h-3.5 w-3.5" />
-                {t.contact.open}
-              </a>
-              <button
-                type="button"
-                onClick={() => handleCopy('telegram', CONTACT_TELEGRAM_HANDLE)}
-                className="site-btn-compact"
-              >
-                {copiedKey === 'telegram' ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    {t.contact.copied}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    {t.contact.copy}
-                  </>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy('telegram', CONTACT_TELEGRAM_HANDLE)}
+              className="site-btn-compact w-fit"
+            >
+              {copiedKey === 'telegram' ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  {t.contact.copied}
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  {t.contact.copy}
+                </>
+              )}
+            </button>
           </div>
 
           {/* Row 5: GitHub */}
@@ -383,54 +357,26 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
             >
               {CONTACT_GITHUB_URL}
             </a>
-            <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={CONTACT_GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="site-btn-compact"
-              >
-                <ArrowUpRight className="h-3.5 w-3.5" />
-                {t.contact.open}
-              </a>
-              <button
-                type="button"
-                onClick={() => handleCopy('github', CONTACT_GITHUB_URL)}
-                className="site-btn-compact"
-              >
-                {copiedKey === 'github' ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    {t.contact.copied}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    {t.contact.copy}
-                  </>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy('github', CONTACT_GITHUB_URL)}
+              className="site-btn-compact w-fit"
+            >
+              {copiedKey === 'github' ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  {t.contact.copied}
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  {t.contact.copy}
+                </>
+              )}
+            </button>
           </div>
         </div>
       </section>
-
-      {/* Quiet minimal footer */}
-      <footer className="mx-auto flex w-full max-w-6xl items-center justify-between border-t border-[#1D1D26] px-5 py-8 text-xs text-[#8F8F9E] sm:px-8">
-        <span>{t.footer.copyright}</span>
-        <a
-          href="#home"
-          onClick={(e) => {
-            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-          }}
-          className="transition-colors hover:text-[#F3F3F6]"
-        >
-          ALEZ ↑
-        </a>
-      </footer>
     </motion.main>
   );
 }
