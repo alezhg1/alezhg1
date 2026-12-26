@@ -29,20 +29,27 @@ export function buildProjectAssetUrl(folder: string, filename: string): string {
 
 export function getProjectPreviewUrl(project: ProjectTranslation): string | null {
   const folder = resolveProjectAssetFolder(project);
-  if (!folder) return null;
-  const filename = projectAssets[folder]?.preview ?? null;
-  return filename ? buildProjectAssetUrl(folder, filename) : null;
+  if (folder) {
+    const filename = projectAssets[folder]?.preview ?? null;
+    if (filename) return buildProjectAssetUrl(folder, filename);
+  }
+  return project.remoteImages?.[0] ?? null;
 }
 
 export function getProjectGalleryUrls(project: ProjectTranslation): string[] {
   const folder = resolveProjectAssetFolder(project);
-  if (!folder) return [];
-  const entry = projectAssets[folder];
-  if (!entry) return [];
-  if (entry.images.length > 0) {
-    return entry.images.map((name) => buildProjectAssetUrl(folder, name));
+  if (folder) {
+    const entry = projectAssets[folder];
+    if (entry) {
+      if (entry.images.length > 0) {
+        return entry.images.map((name) => buildProjectAssetUrl(folder, name));
+      }
+      if (entry.preview) {
+        return [buildProjectAssetUrl(folder, entry.preview)];
+      }
+    }
   }
-  return entry.preview ? [buildProjectAssetUrl(folder, entry.preview)] : [];
+  return project.remoteImages ? [...project.remoteImages] : [];
 }
 
 function NeuroMiniSvg() {
@@ -134,11 +141,13 @@ export function ProjectFallbackVisual({
   }
   return (
     <svg viewBox="0 0 180 100" className="h-24 w-auto opacity-85 transition-transform duration-300 group-hover:scale-105" fill="none" aria-hidden="true">
-      <rect x="34" y="24" width="112" height="52" rx="10" stroke="#3E3E4C" strokeWidth="0.9" />
-      <line x1="50" y1="42" x2="108" y2="42" stroke="#D0D0D8" strokeWidth="1.4" strokeLinecap="round" />
-      <line x1="50" y1="54" x2="128" y2="54" stroke="#8F8F9E" strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="128" cy="42" r="3" fill="#F3F3F6" />
-      <path d="M56 76 L56 84 L68 76" stroke="#3E3E4C" strokeWidth="0.9" />
+      <circle cx="90" cy="50" r="32" stroke="#5A5A6A" strokeWidth="0.9" strokeDasharray="4 4" />
+      <circle cx="90" cy="50" r="20" stroke="#B8B8C8" strokeWidth="1.1" />
+      <circle cx="90" cy="50" r="4" fill="#F3F3F6" />
+      <line x1="48" y1="50" x2="66" y2="50" stroke="#F3F3F6" strokeWidth="1" />
+      <line x1="114" y1="50" x2="132" y2="50" stroke="#F3F3F6" strokeWidth="1" />
+      <line x1="90" y1="10" x2="90" y2="26" stroke="#F3F3F6" strokeWidth="1" />
+      <line x1="90" y1="74" x2="90" y2="90" stroke="#F3F3F6" strokeWidth="1" />
     </svg>
   );
 }

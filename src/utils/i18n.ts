@@ -11,11 +11,12 @@ export interface ProjectTranslation {
   slug: string;
   folder: string;
   fallbackFolders?: string[];
+  remoteImages?: string[];
   title: string;
   summary: string;
   keyStack: string;
   stackTags: string[];
-  visual: 'gargantua' | 'neuro' | 'achievements' | 'shield' | 'apathy';
+  visual: 'gargantua' | 'neuro' | 'achievements' | 'shield' | 'void';
   sections: ProjectDetailSection[];
 }
 
@@ -127,30 +128,40 @@ export const COPY: Record<Lang, SiteCopy> = {
           folder: 'gargantua',
           title: 'Gargantua',
           summary:
-            'Интерактивная численная симуляция вращающейся чёрной дыры в метрике Керра на WebGL 2.0 / GLSL с обратной трассировкой нулевых геодезических и релятивистским аккреционным диском.',
+            'Интерактивная численная визуализация вращающейся чёрной дыры в метрике Керра (blackhole.html) на WebGL 2.0 / GLSL ES 3.00 без внешних библиотек с обратной трассировкой нулевых геодезических методом DOPRI5.',
           keyStack: 'WebGL 2.0 · GLSL · DOPRI5',
-          stackTags: ['WebGL 2.0', 'GLSL', 'TypeScript', 'DOPRI5', 'Kerr Metric', 'ACES / Bloom'],
+          stackTags: ['WebGL 2.0', 'GLSL ES 3.00', 'DOPRI5', 'Kerr Metric', 'ACES / Bloom'],
           visual: 'gargantua',
           sections: [
             {
-              heading: 'Обзор',
-              body: 'Интерактивная физически обоснованная визуализация вращающейся чёрной дыры в метрике Керра, работающая напрямую в браузере на GPU без предрасчитанных видео и запечённых спрайтов. Для каждого пикселя выполняется обратная трассировка световых лучей в искривлённом пространстве-времени с учётом эффекта увлечения систем отсчёта (frame-dragging).',
+              heading: 'Назначение и физическая модель',
+              body: 'Вся симуляция целиком помещается в один самодостаточный файл blackhole.html без Three.js и сторонних библиотек. Пространство-время описывается вакуумной метрикой Керра в координатах Бойера — Линдквиста (G = c = 1, M = 0.5, rₛ = 1) с безразмерным спином a* = a/M в диапазоне −0.95…0.95 (по умолчанию 0.70), увлечением систем отсчёта (frame dragging) и радиусом горизонта событий r₊ = M + √(M² − a²).',
             },
             {
-              heading: 'Численное ядро и рендеринг',
+              heading: 'Численное интегрирование DOPRI5',
               bullets: [
-                'Интегрирование уравнений нулевых геодезических в координатах Бойера — Линдквиста с адаптивным контролем шага по методу DOPRI5 (Dormand–Prince).',
-                'Асимметрия тени горизонта событий, фотонное кольцо и многократное гравитационное линзирование звёздного фона при изменении параметра спина a.',
-                'Релятивистский аккреционный диск с доплеровским усилением яркости (relativistic beaming), гравитационным красным смещением и процедурной турбулентностью плазмы.',
-                'HDR-конвейер постобработки с ACES Filmic тонемаппингом и многоуровневым Bloom в WebGL 2.0.',
+                'Полные трёхмерные нулевые геодезические решаются в гамильтоновой формулировке с сохраняющимися энергией E = −pₜ и моментом L = p_φ.',
+                'Адаптивная вложенная схема Дорманда — Принса 4(5)-го порядка (7 стадий) с покомпонентным контролем ошибки и лимитами 1200 / 1800 / 2200 (по умолчанию) / 2400 шагов.',
+                'Дополнительное дробление шага вблизи горизонта событий (HORIZON_EPSILON = 0.002) и тонкого экваториального диска H(R) = 0.08 + 0.012R.',
+                'Режим «Диагностика лучей» строит логарифмическую карту дрейфа нулевого гамильтониана ε_H (от зелёного к красному; пурпурный — выход на лимит шагов).',
               ],
             },
             {
-              heading: 'Возможности',
+              heading: 'Аккреционный диск и релятивистские эффекты',
               bullets: [
-                'Свободное вращение камеры вокруг горизонта событий и управление параметрами чёрной дыры в реальном времени.',
-                'Масштабирование разрешения и автоматический подбор бюджета шагов для стабильной частоты кадров.',
-                'Работает полностью на стороне клиента без внешних API и серверного рендеринга.',
+                'Внутренний край диска вычисляется по формуле Бардина — Пресса — Тьюколски для радиуса ISCO (прямая и обратная орбиты газа), внешний радиус фиксирован на R = 30.',
+                'Эффективная температура строится по профилю тонкого диска с нулевым моментом (нормировка 13 357 K при 10⁸ M☉ и 10⁻⁴ L_Edd); масса и темп аккреции задаются ползунками.',
+                'Полный фактор красного смещения g = ν_obs / ν_emit учитывает гравитационное смещение, эффект Доплера и frame dragging; интенсивность масштабируется по закону Лиувилля I_obs = g⁴·I_emit.',
+                'Объёмный перенос излучения с испусканием и поглощением, 3D-турбулентностью, облачными структурами, 4 вращающимися горячими сгустками, спектром абсолютно чёрного тела и палитрой «M87* Огонь».',
+              ],
+            },
+            {
+              heading: 'Рендеринг, управление и экспорт',
+              bullets: [
+                'Двухпроходный пайплайн WebGL 2.0 с парой ping-pong буферов RGBA16F для прогрессивного накопления и субпиксельного дрожания.',
+                'Постобработка: трёхмасштабный Bloom (2 / 8 / 24 px), экспозиция 1.12, ACES тонмаппинг, сплит-тонирование теней/светов, гамма 1/2.2, виньетка и лёгкое зерно.',
+                'Камера FOV 40° с вращением перетаскиванием и зумом (дистанция 5…160); профили качества от Авто до 4K 2160p и GPU-таймер через EXT_disjoint_timer_query_webgl2.',
+                'Экспорт PNG (kerr-black-hole.png) и запись видео 30 fps через MediaRecorder (WebM VP9/VP8 или MP4, 16…80 Мбит/с).',
               ],
             },
           ],
@@ -159,32 +170,52 @@ export const COPY: Record<Lang, SiteCopy> = {
           id: 'grail-os',
           slug: 'grail-os',
           folder: 'grail',
+          remoteImages: [
+            'https://github.com/user-attachments/assets/f6285c03-5f80-456c-829e-e6b3dde066e3',
+            'https://github.com/user-attachments/assets/230ba5c5-ba60-4857-8164-c31cf9173ce4',
+            'https://github.com/user-attachments/assets/b8807f44-aeb7-4ada-9176-38932bffd00c',
+            'https://github.com/user-attachments/assets/076f3f0c-e9f1-4784-8e58-5f1c4de3ce74',
+          ],
           title: 'Grail OS',
           summary:
-            'Минималистичная операционная система на базе ядра Linux 6.12.5 и кастомного Wayland-композитора на Rust, работающая целиком в оперативной памяти (~47 МБ в простое) с акцентом на приватность.',
-          keyStack: 'Linux Kernel · Rust · Wayland · C',
-          stackTags: ['Linux 6.12.5', 'Rust', 'Smithay', 'Wayland', 'C', 'Slint UI', 'runit', 'QEMU'],
+            'Экспериментальная x86_64 операционная система на кастомном ядре Linux 6.12.5 с Wayland-композитором на Rust/Smithay и оболочкой на Slint UI, работающая полностью в оперативной памяти (~47 МБ в простое).',
+          keyStack: 'Linux 6.12.5 · Rust · Smithay · Slint UI',
+          stackTags: ['Linux 6.12.5', 'Rust', 'Smithay', 'Wayland', 'C', 'Slint UI', 'WebKit2GTK', 'runit'],
           visual: 'shield',
           sections: [
             {
-              heading: 'Архитектура',
-              body: 'Grail OS проектируется как сверхлёгкая и изолированная рабочая среда, загружающаяся и функционирующая целиком в оперативной памяти. Система исключает неконтролируемую запись пользовательских следов на диск и сводит поверхность атаки к минимуму за счёт отказа от лишних фоновых демонов.',
+              heading: 'Архитектура и потребление ресурсов',
+              body: 'Grail OS отказывается от systemd, Xorg, D-Bus и PulseAudio/PipeWire в пользу плоского дерева процессов в RAM (initramfs/tmpfs) со строгим тёмным интерфейсом (#0D0D0F) и нулевой телеметрией. Замеры на реальном x86_64 железе (8 ГБ ОЗУ, 1280×800 EFI framebuffer): ~47 МБ в простое (композитор + оболочка), ~293 МБ в активной сессии (с терминалом, файловым менеджером, Wi-Fi и браузером) и ~284 МБ размер загрузочного UEFI ISO-образа.',
             },
             {
-              heading: 'Ключевые компоненты',
+              heading: 'Загрузка и инициализация (GRUB2 + runit)',
               bullets: [
-                'Кастомно собранное ядро Linux 6.12.5 с отключёнными неиспользуемыми подсистемами и ускоренной загрузкой.',
-                'Собственный Wayland-композитор на Rust с использованием Smithay и нативным интерфейсом на Slint UI.',
-                'Минимальная система инициализации на базе runit с потреблением около 47 МБ ОЗУ в состоянии простоя.',
-                'Сборка и автоматизированное тестирование образов в QEMU с проверкой сетевой изоляции.',
+                'Загрузчик GRUB2 EFI (x86_64-efi) загружает bzImage и единый xz-сжатый initramfs прямо в оперативную память.',
+                'Трёхступенчатая инициализация на runit (PID 1: /etc/runit/1, 2, 3) без тяжелых системных служб.',
+                'На первом этапе выполняется modalias-зондирование (wl.ko, snd-hda-intel, i2c-hid, e1000) и сразу после старта удаляются /lib/modules и /lib/firmware из tmpfs — освобождается ~60–90 МБ ОЗУ.',
               ],
             },
             {
-              heading: 'Приватность и защита',
+              heading: 'Композитор и оболочка (gos-compositor & grail-os-ui)',
               bullets: [
-                'Отсутствие телеметрии, скрытых сервисов и персистентных журналов по умолчанию.',
-                'Полное очищение сессионных данных из оперативной памяти при выключении питания.',
-                'Встроенный изолированный веб-контейнер на WebKitGTK с жёсткими ограничениями окружения.',
+                'Собственный Wayland-композитор gos-compositor на Rust/Smithay с двойной буферизацией поверх UEFI-фреймбуфера (/dev/fb0, SIMPLEDRM/EFI_FB, Pixman BGRX8888).',
+                'Поддержка xdg-shell (toplevel/popup), wl_data_device (буфер обмена), wl_seat (libinput), поднятия окон и перетаскивания/изменения размера.',
+                'Скомпилированная оболочка grail-os-ui на Rust и Slint UI: верхняя панель (управление питанием через sync/reboot, часы, статус сети), центр управления и Wi-Fi через wpa_supplicant/wpa_cli + udhcpc, встроенный PTY-терминал, файловый менеджер и автоскрывающийcя Dock.',
+              ],
+            },
+            {
+              heading: 'Эфемерный браузер и периметр безопасности',
+              bullets: [
+                'gos-browser на C/GTK3 и WebKit2GTK 4.1 (GStreamer H.264/AAC, WebRTC) запускается с webkit_web_context_new_ephemeral() — cookies, кэш и хранилище живут только в ОЗУ.',
+                'Блокировка трекеров и рекламы через WebKitUserContentFilter, document-start заглушки (ym, ga, gtag, fbq), защита от canvas/WebGL-фингерпринтинга и нормализация User-Agent.',
+                'Полноэкранная блокировка ввода (lockdown overlay), рандомизация MAC-адреса, мгновенный network kill-switch и очистка EXIF/XMP-метаданных перед передачей файлов.',
+              ],
+            },
+            {
+              heading: 'Совместимость и Live USB',
+              bullets: [
+                'Протестировано на физическом Apple MacBook Pro 11,1 (Late 2013 Retina: Broadcom BCM4360, Intel HDA, тачпад bcm5974) и в QEMU (OVMF, e1000, intel-hda).',
+                'Загружается в режиме UEFI с USB-накопителя, записанного в поблочном режиме (dd / Rufus DD Image).',
               ],
             },
           ],
@@ -257,35 +288,49 @@ export const COPY: Record<Lang, SiteCopy> = {
           ],
         },
         {
-          id: 'apathy-mod',
-          slug: 'apathy-mod',
-          folder: 'apathy_mod',
-          fallbackFolders: ['void'],
-          title: 'apathy_mod',
+          id: 'void',
+          slug: 'void',
+          folder: 'void',
+          remoteImages: [
+            'https://github.com/user-attachments/assets/5de43077-3f02-46b3-8143-b3d7cab1d1de',
+          ],
+          title: 'VOID',
           summary:
-            'Асинхронный наблюдатель и локальный архиватор личных чатов Telegram на Python и SQLite с отслеживанием истории правок, уведомлениями об удалённых сообщениях и фильтрацией медиа.',
-          keyStack: 'Python · Telethon · aiosqlite',
-          stackTags: ['Python', 'Telethon', 'aiosqlite', 'SQLite (WAL)', 'Asyncio'],
-          visual: 'apathy',
+            'Консольный движок цифровой криминалистики и OSINT-анализа отдельного файла: объединяет ExifTool, Exiv2, MediaInfo, Binwalk, strings и собственные эвристики, формируя сводку, JSON и автономное HTML-досье с геолокацией.',
+          keyStack: 'Python · ExifTool · Binwalk · MediaInfo',
+          stackTags: ['Python 3.9+', 'ExifTool', 'Exiv2', 'MediaInfo', 'Binwalk', 'OSINT', 'MIT'],
+          visual: 'void',
           sections: [
             {
-              heading: 'Обзор',
-              body: 'Лёгкий асинхронный инструмент для локального архивирования личной переписки Telegram в реальном времени. Работает поверх MTProto-клиента Telethon без передачи истории на сторонние серверы.',
+              heading: 'Назначение и архитектура',
+              body: 'VOID (void.py + html_generator.py, лицензия MIT) предназначен для комплексного исследования одного файла на Linux, macOS и WSL2. Оркестратор VoidHunter фиксирует потоковый SHA-256 (блоками по 4 КиБ), определяет MIME через libmagic, последовательно запускает внешние движки без оболочки (таймаут 15 с на вызов) и формирует структурированный JSON и одностраничный HTML-отчёт.',
             },
             {
-              heading: 'Ключевые возможности',
+              heading: 'Движки анализа',
               bullets: [
-                'Отслеживание всех редакций сообщений с сохранением полной хронологии изменений в SQLite.',
-                'Мгновенные уведомления об удалённых сообщениях с восстановлением исходного текста и метаданных из локальной базы.',
-                'Гибкая фильтрация медиафайлов по типу, размеру и списку чатов для экономии дискового пространства.',
-                'Неблокирующая запись через aiosqlite в режиме WAL для устойчивой работы под постоянным потоком событий.',
+                'ExifTool (-json -a -G -ee -b) — полный сгруппированный дамп тегов EXIF/XMP/MakerNotes/QuickTime и извлечение встроенного thumbnail.',
+                'Exiv2 (-p a) — дополнительный перекрёстный срез метаданных (первые 10 строк).',
+                'MediaInfo (--Output=JSON) — структура медиаконтейнеров, кодеков и потоков.',
+                'Binwalk и binwalk -e --dd=.* — сигнатурный анализ и автоматическое извлечение встроенных данных в каталог <file>.extracted/.',
+                'strings (-n 8) — поиск строк длиной от 8 символов, содержащих http или user (до 10 совпадений).',
+                'Pillow и pillow-heif — декодирование изображений (включая HEIC/HEIF), генерация Base64 JPEG-превью до 800 px для HTML-досье.',
               ],
             },
             {
-              heading: 'Надёжность',
+              heading: 'Эвристики и извлекаемые артефакты',
               bullets: [
-                'Устойчивость к разрывам соединения с автоматическим переподключением и обработкой flood-wait ограничений.',
-                'Компактная схема хранения и локальный доступ ко всей истории в одном файле базы данных.',
+                'Геолокация: преобразование GPS DMS в десятичные градусы, обратное геокодирование через Nominatim OSM (zoom 18), ссылка Google Maps и интерактивная карта Leaflet 1.9.4 в HTML.',
+                'Android-форензика: идентификаторы WhatsApp/Telegram в имени файла, телефонные номера в UserComment/ImageDescription, производитель и серийный номер Samsung в MakerNotes, пути /storage/emulated/ и /sdcard/, сторонние камеры (GCam, OpenCamera, Footej, Manual Camera).',
+                'Сетевой след macOS (xattr): чтение бинарного plist com.apple.metadata:kMDItemWhereFroms (URL загрузки), com.apple.quarantine (агент) и прочих com.apple.* атрибутов.',
+                'Стеганография и история: поиск хвостовых байтов PNG после IEND, нестандартного окончания JPEG (не FF D9), сигнатур Binwalk и пар Action/SoftwareAgent из истории XMP.',
+              ],
+            },
+            {
+              heading: 'Выходные данные и OPSEC',
+              bullets: [
+                'Формирует консольную сводку (stdout), нормализованный void_report.json, тёмный одностраничный void_report.html, thumb_extracted.jpg и <file>.extracted/.',
+                'Поддерживает работу без сети (Nominatim и CDN-карта безопасно деградируют, координаты не покидают машину).',
+                'Рекомендуется запускать анализ недоверенных образцов в изолированной ВМ или одноразовом контейнере и просматривать сырой JSON либо изолированный HTML-отчёт.',
               ],
             },
           ],
@@ -451,30 +496,40 @@ export const COPY: Record<Lang, SiteCopy> = {
           folder: 'gargantua',
           title: 'Gargantua',
           summary:
-            'Interactive numerical simulation of a rotating Kerr black hole in WebGL 2.0 / GLSL with backward null-geodesic ray tracing and a relativistic accretion disk.',
+            'Interactive numerical simulation of a rotating Kerr black hole (blackhole.html) in raw WebGL 2.0 / GLSL ES 3.00 with zero external dependencies and adaptive DOPRI5 null-geodesic ray tracing.',
           keyStack: 'WebGL 2.0 · GLSL · DOPRI5',
-          stackTags: ['WebGL 2.0', 'GLSL', 'TypeScript', 'DOPRI5', 'Kerr Metric', 'ACES / Bloom'],
+          stackTags: ['WebGL 2.0', 'GLSL ES 3.00', 'DOPRI5', 'Kerr Metric', 'ACES / Bloom'],
           visual: 'gargantua',
           sections: [
             {
-              heading: 'Overview',
-              body: 'A real-time physics-based visualization of a rotating Kerr black hole running directly on the GPU in the browser without pre-rendered video. Every pixel traces null geodesics backward through curved spacetime, accounting for frame-dragging effects.',
+              heading: 'Physical Model & Scope',
+              body: 'Self-contained inside a single blackhole.html file with no Three.js or external libraries. Spacetime uses the vacuum Kerr metric in Boyer–Lindquist coordinates (G = c = 1, M = 0.5, rₛ = 1), spin a* = a/M across −0.95…0.95 (default 0.70), frame dragging (ω₀), and event horizon r₊ = M + √(M² − a²).',
             },
             {
-              heading: 'Numerical Core & Rendering',
+              heading: 'Adaptive DOPRI5 Integrator',
               bullets: [
-                'Integration of null geodesic equations in Boyer–Lindquist coordinates using adaptive DOPRI5 step control.',
-                'Event-horizon shadow asymmetry, photon ring, and multi-order gravitational lensing controlled by spin parameter a.',
-                'Relativistic accretion disk featuring Doppler beaming, gravitational redshift, and procedural plasma turbulence.',
-                'HDR post-processing pipeline with ACES Filmic tone mapping and multi-pass Bloom in WebGL 2.0.',
+                'Full 3D null geodesics solved in canonical Hamiltonian form conserving energy E = −pₜ and angular momentum L = p_φ.',
+                '7-stage embedded Dormand–Prince 4(5) adaptive scheme with per-component error scaling and selectable budgets of 1200 / 1800 / 2200 (default) / 2400 steps.',
+                'Automatic step refinement near the horizon (HORIZON_EPSILON = 0.002) and thin equatorial disk H(R) = 0.08 + 0.012R.',
+                'Ray diagnostics mode maps logarithmic Hamiltonian constraint drift ε_H (green → red; magenta when hitting step cap).',
               ],
             },
             {
-              heading: 'Capabilities',
+              heading: 'Accretion Disk & Relativistic Effects',
               bullets: [
-                'Smooth free-orbit camera navigation around the horizon with live physics parameters.',
-                'Adaptive resolution scaling and step budgets for steady interactive framerates.',
-                'Runs 100% client-side with zero external APIs or server rendering.',
+                'Inner radius derived from the Bardeen–Press–Teukolsky ISCO formula for prograde or retrograde orbits; outer radius fixed at R = 30.',
+                'Zero-torque thin-disk temperature profile (normalized to 13,357 K at 10⁸ M☉ and 10⁻⁴ L_Edd) with live mass and accretion controls.',
+                'Full redshift factor g = ν_obs / ν_emit combines gravitational redshift, Doppler shift, and frame dragging with Liouville beaming I_obs = g⁴·I_emit.',
+                'Volumetric emission/absorption radiative transfer with 3D turbulence, cloud filaments, 4 golden-angle rotating hotspots, blackbody approximation, and "M87* Fire" palette.',
+              ],
+            },
+            {
+              heading: 'Rendering, Controls & Export',
+              bullets: [
+                'Two-pass WebGL 2.0 pipeline using ping-pong RGBA16F buffers for progressive accumulation and subpixel jitter.',
+                '3-scale Bloom (2 / 8 / 24 px), exposure 1.12, ACES tone mapping, split toning, gamma 1/2.2, vignette, and subtle grain.',
+                '40° FOV orbit camera (distance 5…160), render quality presets from Auto to 4K 2160p, and optional GPU timer via EXT_disjoint_timer_query_webgl2.',
+                'PNG snapshots (kerr-black-hole.png) and 30 fps MediaRecorder video capture (WebM VP9/VP8 or MP4, 16–80 Mbps).',
               ],
             },
           ],
@@ -483,32 +538,52 @@ export const COPY: Record<Lang, SiteCopy> = {
           id: 'grail-os',
           slug: 'grail-os',
           folder: 'grail',
+          remoteImages: [
+            'https://github.com/user-attachments/assets/f6285c03-5f80-456c-829e-e6b3dde066e3',
+            'https://github.com/user-attachments/assets/230ba5c5-ba60-4857-8164-c31cf9173ce4',
+            'https://github.com/user-attachments/assets/b8807f44-aeb7-4ada-9176-38932bffd00c',
+            'https://github.com/user-attachments/assets/076f3f0c-e9f1-4784-8e58-5f1c4de3ce74',
+          ],
           title: 'Grail OS',
           summary:
-            'Minimalist operating system based on Linux kernel 6.12.5 and a custom Wayland compositor in Rust, running entirely in RAM (~47 MB idle) with a strong privacy focus.',
-          keyStack: 'Linux Kernel · Rust · Wayland · C',
-          stackTags: ['Linux 6.12.5', 'Rust', 'Smithay', 'Wayland', 'C', 'Slint UI', 'runit', 'QEMU'],
+            'Experimental low-overhead x86_64 OS built on custom Linux 6.12.5, a native Rust/Smithay Wayland compositor, and a compiled Slint UI shell running entirely in RAM (~47 MB idle).',
+          keyStack: 'Linux 6.12.5 · Rust · Smithay · Slint UI',
+          stackTags: ['Linux 6.12.5', 'Rust', 'Smithay', 'Wayland', 'C', 'Slint UI', 'WebKit2GTK', 'runit'],
           visual: 'shield',
           sections: [
             {
-              heading: 'Architecture',
-              body: 'Grail OS is engineered as a lightweight, isolated environment that boots and runs completely in RAM, avoiding persistent disk traces and shrinking the attack surface by stripping unnecessary background daemons.',
+              heading: 'Architecture & Resource Footprint',
+              body: 'Eliminates systemd, Xorg, D-Bus, and PulseAudio/PipeWire in favor of a flat RAM-resident process tree (initramfs/tmpfs) with a dark UI (#0D0D0F) and zero telemetry. Measured on physical x86_64 hardware (8 GB RAM, 1280×800 EFI framebuffer): ~47 MB idle (compositor + shell), ~293 MB active session (shell + terminal + file manager + Wi-Fi + browser), and ~284 MB bootable UEFI ISO.',
             },
             {
-              heading: 'Core Components',
+              heading: 'Boot & Init (GRUB2 + runit)',
               bullets: [
-                'Custom Linux 6.12.5 kernel build with unused subsystems disabled for rapid boot.',
-                'Bespoke Wayland compositor written in Rust using Smithay with a native Slint UI shell.',
-                'Minimal runit init system idling around 47 MB of RAM.',
-                'Automated image builds and isolation checks inside QEMU.',
+                'GRUB2 EFI (x86_64-efi) loads bzImage and a single xz-compressed initramfs archive straight into RAM.',
+                'Deterministic three-stage runit init sequence (PID 1: /etc/runit/1, 2, 3).',
+                'Stage 1 performs modalias probing (wl.ko, snd-hda-intel, i2c-hid, e1000) and purges /lib/modules and /lib/firmware from tmpfs to reclaim ~60–90 MB RAM.',
               ],
             },
             {
-              heading: 'Privacy & Hardening',
+              heading: 'Compositor & Shell (gos-compositor & grail-os-ui)',
               bullets: [
-                'Zero telemetry, hidden services, or persistent logs by default.',
-                'Session state lives strictly in volatile memory and vanishes on power-off.',
-                'Sandboxed WebKitGTK runtime for isolated browsing tasks.',
+                'Custom Rust/Smithay Wayland compositor rendering double-buffered Pixman BGRX8888 frames directly to /dev/fb0 (SIMPLEDRM/EFI_FB).',
+                'Implements xdg-shell (toplevel/popup), wl_data_device clipboard, wl_seat via libinput, window raising, and interactive move/resize grabs.',
+                'Compiled Rust/Slint desktop environment: TopBar (sync/reboot power actions, clock, network), Wi-Fi Control Center (wpa_supplicant/wpa_cli + udhcpc), embedded PTY terminal, file manager, and auto-hiding Dock.',
+              ],
+            },
+            {
+              heading: 'Ephemeral Browser & Perimeter Controls',
+              bullets: [
+                'gos-browser (C/GTK3 + WebKit2GTK 4.1 + GStreamer H.264/AAC & WebRTC) uses webkit_web_context_new_ephemeral() so cookies, cache, and storage remain strictly in RAM.',
+                'WebKitUserContentFilter blocks trackers/ads, document-start stubs neutralize analytics globals (ym, ga, gtag, fbq), plus canvas/WebGL fingerprint mitigation and normalized User-Agent.',
+                'Full-screen lockdown overlay, wireless MAC randomization, instant network kill-switch, and EXIF/XMP/document metadata stripping.',
+              ],
+            },
+            {
+              heading: 'Hardware & Live USB',
+              bullets: [
+                'Tested on Apple MacBook Pro 11,1 (Late 2013 Retina: Broadcom BCM4360, Intel HDA, bcm5974) and QEMU (OVMF, e1000, intel-hda).',
+                'Boots in UEFI mode from USB written in raw block mode (dd or Rufus DD Image).',
               ],
             },
           ],
@@ -581,35 +656,49 @@ export const COPY: Record<Lang, SiteCopy> = {
           ],
         },
         {
-          id: 'apathy-mod',
-          slug: 'apathy-mod',
-          folder: 'apathy_mod',
-          fallbackFolders: ['void'],
-          title: 'apathy_mod',
+          id: 'void',
+          slug: 'void',
+          folder: 'void',
+          remoteImages: [
+            'https://github.com/user-attachments/assets/5de43077-3f02-46b3-8143-b3d7cab1d1de',
+          ],
+          title: 'VOID',
           summary:
-            'Asynchronous watcher and local archiver for private Telegram chats in Python and SQLite with edit-history tracking, deleted-message alerts, and media filtering.',
-          keyStack: 'Python · Telethon · aiosqlite',
-          stackTags: ['Python', 'Telethon', 'aiosqlite', 'SQLite (WAL)', 'Asyncio'],
-          visual: 'apathy',
+            'CLI digital forensics and single-file OSINT extraction engine combining ExifTool, Exiv2, MediaInfo, Binwalk, strings, and custom heuristics to emit JSON and a standalone HTML dossier with geolocation.',
+          keyStack: 'Python · ExifTool · Binwalk · MediaInfo',
+          stackTags: ['Python 3.9+', 'ExifTool', 'Exiv2', 'MediaInfo', 'Binwalk', 'OSINT', 'MIT'],
+          visual: 'void',
           sections: [
             {
-              heading: 'Overview',
-              body: 'Lightweight asynchronous utility for locally archiving private Telegram messages in real time over MTProto via Telethon, with zero third-party cloud relays.',
+              heading: 'Purpose & Pipeline',
+              body: 'VOID (void.py + html_generator.py, MIT License) inspects a single target file on Linux, macOS, or WSL2. VoidHunter streams SHA-256 (4 KiB chunks), identifies MIME via libmagic, orchestrates external tools without a shell (15 s timeout each), and produces normalized JSON plus a single-page HTML dossier.',
             },
             {
-              heading: 'Features',
+              heading: 'Integrated Engines',
               bullets: [
-                'Captures complete message edit history inside a local SQLite database.',
-                'Sends instant alerts for deleted messages alongside recovered text and metadata.',
-                'Configurable media filtering by MIME type, size limit, and chat allow/deny lists.',
-                'Non-blocking writes powered by aiosqlite in WAL mode.',
+                'ExifTool (-json -a -G -ee -b) — full grouped EXIF/XMP/MakerNotes/QuickTime dump and embedded thumbnail extraction.',
+                'Exiv2 (-p a) — cross-check metadata slice (first 10 lines).',
+                'MediaInfo (--Output=JSON) — container, codec, and stream parameters.',
+                'Binwalk and binwalk -e --dd=.* — signature scanning and extraction into <file>.extracted/.',
+                'strings (-n 8) — captures up to 10 lines matching http or user.',
+                'Pillow + pillow-heif — HEIC/HEIF decoding and resized Base64 JPEG preview (up to 800 px) inside HTML reports.',
               ],
             },
             {
-              heading: 'Reliability',
+              heading: 'Forensics & Heuristics',
               bullets: [
-                'Graceful reconnection logic and flood-wait handling for continuous uptime.',
-                'Compact single-file database layout for effortless local inspection and backup.',
+                'Geolocation: DMS-to-decimal GPS conversion, Nominatim OSM reverse geocoding (zoom 18), Google Maps link, and interactive Leaflet 1.9.4 map.',
+                'Android artifacts: WhatsApp/Telegram filename IDs, phone regex in UserComment/ImageDescription, device maker & Samsung serial from MakerNotes, /storage/emulated/ and /sdcard/ paths, and camera apps (GCam, OpenCamera, Footej, Manual Camera).',
+                'macOS xattr network trace: binary plist kMDItemWhereFroms (download URL), com.apple.quarantine (agent), and remaining com.apple.* attributes.',
+                'Steganography & editing history: PNG trailing bytes after IEND, anomalous JPEG EOF (non-FF D9), Binwalk hits, and XMP History Action/SoftwareAgent pairs.',
+              ],
+            },
+            {
+              heading: 'Outputs & OPSEC',
+              bullets: [
+                'Emits console summary (stdout), normalized void_report.json, dark single-page void_report.html, thumb_extracted.jpg, and <file>.extracted/.',
+                'Gracefully degrades offline (disable network to prevent Nominatim or CDN requests from exposing coordinates).',
+                'Always inspect untrusted samples inside an isolated VM or disposable container.',
               ],
             },
           ],

@@ -46,12 +46,12 @@ const PROJECTS = [
       'Веб-система на Django с ролевой моделью доступа (ученики, учителя, администраторы), аналитикой прогресса по классам, кастомной админ-панелью и интеграцией с Telegram-ботом.',
   },
   {
-    id: 'apathy-mod',
-    title: 'apathy_mod',
+    id: 'void',
+    title: 'VOID',
     type: 'SoftwareSourceCode',
-    keyStack: 'Python · Telethon · aiosqlite',
+    keyStack: 'Python · ExifTool · Binwalk · MediaInfo · OSINT',
     summary:
-      'Асинхронный наблюдатель и локальный архиватор личных чатов Telegram на Python и SQLite с отслеживанием истории правок, уведомлениями об удалённых сообщениях и фильтрацией медиа.',
+      'Консольный движок цифровой криминалистики и OSINT-анализа отдельного файла: ExifTool, Exiv2, MediaInfo, Binwalk, strings, SHA-256, Android/macOS-эвристики, стеганография, JSON и автономное HTML-досье с картой.',
   },
 ] as const;
 
@@ -196,7 +196,7 @@ export const SEO_ROUTES: SeoRouteDef[] = [
     changefreq: 'weekly',
     title: 'ALEZ — R&D инженер | Портфолио и проекты (alezhg1)',
     description:
-      'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
+      'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, VOID. Системное программирование, OSINT, ИИ и безопасность.',
     buildJsonLd: (siteUrl) => ({
       '@context': 'https://schema.org',
       '@graph': [
@@ -207,7 +207,7 @@ export const SEO_ROUTES: SeoRouteDef[] = [
           url: siteUrl,
           name: 'ALEZ — R&D инженер | Портфолио и проекты (alezhg1)',
           description:
-            'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod.',
+            'Портфолио ALEZ (alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, VOID.',
           inLanguage: ['ru', 'en'],
           mainEntity: { '@id': `${siteUrl}#person` },
           hasPart: PROJECTS.map((p) => ({
