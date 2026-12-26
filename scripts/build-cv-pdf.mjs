@@ -18,7 +18,6 @@ function escapeHtml(str) {
 }
 
 function renderInline(raw) {
-  // Preserve inline code spans first
   const codeTokens = [];
   let text = raw.replace(/`([^`]+)`/g, (_, code) => {
     const idx = codeTokens.length;
@@ -28,52 +27,40 @@ function renderInline(raw) {
 
   text = escapeHtml(text);
 
-  // Markdown links [label](url)
   text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
     const isInternal = url.startsWith('#');
     const attrs = isInternal ? '' : ' target="_blank" rel="noopener noreferrer"';
     return `<a href="${url}"${attrs}>${label}</a>`;
   });
 
-  // Bare URLs (not already inside href="..." or anchor text)
   text = text.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g, (_, prefix, url) => {
     const clean = url.replace(/[.,;:]$/, '');
     const trail = url.slice(clean.length);
     return `${prefix}<a href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>${trail}`;
   });
 
-  // Bold & italic
   text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
-  // Restore inline code tokens
   text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeTokens[Number(i)]);
   return text;
 }
 
-function parseStackBadges(rawLine) {
-  const tags = rawLine
-    .split(/\s*·\s*/)
-    .map((t) => t.trim().replace(/^`|`$/g, ''))
-    .filter(Boolean);
-  return `<div class="stack-row">${tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>`;
-}
-
 function parseSections(md) {
-  // Split top-level horizontal rules separating Title Page, TOC, and Body
   const parts = md.split(/\n---\n/).map((p) => p.trim()).filter(Boolean);
-  const titleBlock = parts[0] ?? '';
-  const tocBlock = parts[1] ?? '';
-  const bodyBlocks = parts.slice(2);
-  return { titleBlock, tocBlock, bodyBlocks };
+  return {
+    titleBlock: parts[0] ?? '',
+    tocBlock: parts[1] ?? '',
+    bodyBlocks: parts.slice(2),
+  };
 }
 
 function renderTitlePage(block) {
   const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
-  const h1 = (lines.find((l) => l.startsWith('# ')) ?? '# ALEZ').replace(/^#\s+/, '');
-  const [brand, fullName] = h1.split(/\s*[—–-]\s*/).map((s) => s.trim());
+  const h1 = (lines.find((l) => l.startsWith('# ')) ?? '# ALEZ').replace(/^#\s+/, '').trim();
   const roleLine = (lines.find((l) => l.startsWith('**') && l.endsWith('**')) ?? '')
-    .replace(/^\*\*|\*\*$/g, '');
+    .replace(/^\*\*|\*\*$/g, '')
+    .trim();
   const summaryLines = lines.filter(
     (l) => !l.startsWith('#') && !l.startsWith('**') && !l.startsWith('- '),
   );
@@ -82,9 +69,9 @@ function renderTitlePage(block) {
   const contactsHtml = contactLines
     .map((item) => {
       const m = item.match(/^\*\*([^:]+):\*\*\s*(.+)$/);
-      if (!m) return `<div class="contact-item"><span>${renderInline(item)}</span></div>`;
+      if (!m) return `<div class="contact-row"><span>${renderInline(item)}</span></div>`;
       return `
-        <div class="contact-item">
+        <div class="contact-row">
           <span class="contact-label">${escapeHtml(m[1])}</span>
           <span class="contact-value">${renderInline(m[2])}</span>
         </div>`;
@@ -92,12 +79,11 @@ function renderTitlePage(block) {
     .join('\n');
 
   return `
-  <section class="page title-page">
+  <section class="title-page">
     <div class="title-top-rule"></div>
-    <div class="title-center">
-      <div class="eyebrow">CURRICULUM VITAE · ENGINEERING PORTFOLIO</div>
-      <h1 class="brand">${escapeHtml(brand || 'ALEZ')}</h1>
-      ${fullName ? `<div class="fullname">${escapeHtml(fullName)}</div>` : ''}
+    <div class="title-body">
+      <div class="title-kicker">ПОРТФОЛИО</div>
+      <h1 class="brand">${escapeHtml(h1)}</h1>
       <div class="role">${escapeHtml(roleLine)}</div>
       <div class="title-divider"></div>
       <p class="title-summary">${renderInline(summaryLines.join(' '))}</p>
@@ -116,7 +102,7 @@ function renderTocPage(block) {
   for (const raw of lines) {
     const topMatch = raw.match(/^(\d+)\.\s+\[([^\]]+)\]\((#[^)]+)\)/);
     if (topMatch) {
-      items.push({ level: 1, num: topMatch[1], title: topMatch[2], href: topMatch[3] });
+      items.push({ level: 1, num: `${topMatch[1]}.`, title: topMatch[2], href: topMatch[3] });
       continue;
     }
     const subMatch = raw.match(/^\s+-\s+\[([^\]]+)\]\((#[^)]+)\)/);
@@ -124,7 +110,7 @@ function renderTocPage(block) {
       const parts = subMatch[1].match(/^(\d+\.\d+\.)\s*(.+)$/);
       items.push({
         level: 2,
-        num: parts ? parts[1] : '·',
+        num: parts ? parts[1] : '',
         title: parts ? parts[2] : subMatch[1],
         href: subMatch[2],
       });
@@ -136,10 +122,9 @@ function renderTocPage(block) {
       if (item.level === 1) {
         return `
         <a class="toc-item toc-l1" href="${item.href}">
-          <span class="toc-num">0${item.num}</span>
+          <span class="toc-num">${escapeHtml(item.num)}</span>
           <span class="toc-text">${escapeHtml(item.title)}</span>
           <span class="toc-dots"></span>
-          <span class="toc-arrow">→</span>
         </a>`;
       }
       return `
@@ -147,23 +132,16 @@ function renderTocPage(block) {
           <span class="toc-num">${escapeHtml(item.num)}</span>
           <span class="toc-text">${escapeHtml(item.title)}</span>
           <span class="toc-dots"></span>
-          <span class="toc-arrow">→</span>
         </a>`;
     })
     .join('\n');
 
   return `
-  <section class="page toc-page">
-    <div class="section-kicker">НАВИГАЦИЯ</div>
+  <section class="toc-page">
     <h2 class="toc-heading">Оглавление</h2>
-    <p class="toc-note">Все пункты оглавления кликабельны и ведут к соответствующим разделам и карточкам проектов внутри документа.</p>
     <nav class="toc-list" aria-label="Оглавление">
       ${tocHtml}
     </nav>
-    <div class="toc-meta">
-      <div><strong>Документ:</strong> CV и техническое портфолио (A4, вертикальная вёрстка)</div>
-      <div><strong>Источник данных:</strong> README и проектная документация репозиториев</div>
-    </div>
   </section>`;
 }
 
@@ -174,8 +152,9 @@ function renderBodyMarkdown(blocks) {
   let pendingId = null;
   let inList = false;
   let inSubList = false;
-  let inProjectCard = false;
-  let inStackGrid = false;
+  let inProject = false;
+  let inMetaTable = false;
+  let inStackTable = false;
   let currentSec = '';
   let stackCategoryTitle = null;
   let stackCategoryLines = [];
@@ -191,42 +170,46 @@ function renderBodyMarkdown(blocks) {
     }
   };
 
-  const closeProjectCard = () => {
-    closeList();
-    if (inProjectCard) {
-      out.push('</article>');
-      inProjectCard = false;
+  const closeMetaTable = () => {
+    if (inMetaTable) {
+      out.push('</tbody></table>');
+      inMetaTable = false;
     }
   };
 
-  const flushStackCategory = () => {
+  const closeProject = () => {
+    closeList();
+    closeMetaTable();
+    if (inProject) {
+      out.push('</section>');
+      inProject = false;
+    }
+  };
+
+  const flushStackRow = () => {
     if (!stackCategoryTitle) return;
     const raw = stackCategoryLines.join(' ').trim();
     const isMath = /Математический/i.test(stackCategoryTitle);
-    const itemsHtml = isMath
-      ? `<p class="math-line">${raw.split(/\s*·\s*/).map((s) => escapeHtml(s.trim())).filter(Boolean).join(' · ')}</p>`
-      : parseStackBadges(raw);
-    const cls = isMath ? 'stack-cat stack-cat-wide' : 'stack-cat';
-    out.push(`<div class="${cls}"><h4>${escapeHtml(stackCategoryTitle)}</h4>${itemsHtml}</div>`);
+    const rowCls = isMath ? 'stack-row stack-row-math' : 'stack-row';
+    out.push(
+      `<tr class="${rowCls}"><th>${escapeHtml(stackCategoryTitle)}</th><td>${escapeHtml(raw)}</td></tr>`,
+    );
     stackCategoryTitle = null;
     stackCategoryLines = [];
   };
 
-  const closeStackGrid = () => {
-    flushStackCategory();
-    if (inStackGrid) {
-      out.push('</div>');
-      inStackGrid = false;
+  const closeStackTable = () => {
+    flushStackRow();
+    if (inStackTable) {
+      out.push('</tbody></table>');
+      inStackTable = false;
     }
   };
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
     const trimmed = raw.trim();
-
-    if (!trimmed) {
-      continue;
-    }
+    if (!trimmed) continue;
 
     const anchorMatch = trimmed.match(/^<a\s+id="([^"]+)"><\/a>$/);
     if (anchorMatch) {
@@ -235,32 +218,25 @@ function renderBodyMarkdown(blocks) {
     }
 
     if (trimmed.startsWith('## ')) {
-      closeProjectCard();
-      closeStackGrid();
+      closeProject();
+      closeStackTable();
       closeList();
       const title = trimmed.slice(3).trim();
       const idAttr = pendingId ? ` id="${pendingId}"` : '';
-      const numMatch = title.match(/^(\d+)\.\s*(.+)$/);
       currentSec = pendingId || title;
       pendingId = null;
 
       if (currentSec === 'sec-achievements') {
-        out.push(`<div class="page-break"></div>`);
+        out.push('<div class="page-break"></div>');
       } else if (currentSec === 'sec-projects' || currentSec === 'sec-stack') {
-        out.push(`<div class="section-spacer"></div>`);
+        out.push('<div class="section-spacer"></div>');
       }
 
-      if (numMatch) {
-        out.push(
-          `<h2${idAttr} class="section-h2"><span class="sec-index">0${numMatch[1]}</span><span>${escapeHtml(numMatch[2])}</span></h2>`,
-        );
-      } else {
-        out.push(`<h2${idAttr} class="section-h2">${escapeHtml(title)}</h2>`);
-      }
+      out.push(`<h2${idAttr} class="section-h2">${escapeHtml(title)}</h2>`);
 
       if (currentSec === 'sec-stack') {
-        out.push('<div class="stack-grid">');
-        inStackGrid = true;
+        out.push('<table class="stack-table"><tbody>');
+        inStackTable = true;
       }
       continue;
     }
@@ -268,37 +244,31 @@ function renderBodyMarkdown(blocks) {
     if (trimmed.startsWith('### ')) {
       const title = trimmed.slice(4).trim();
       if (currentSec === 'sec-stack') {
-        flushStackCategory();
+        flushStackRow();
         stackCategoryTitle = title;
         pendingId = null;
         continue;
       }
-      closeProjectCard();
+      closeProject();
       const idAttr = pendingId ? ` id="${pendingId}"` : '';
       pendingId = null;
-      const numMatch = title.match(/^(\d+\.\d+\.)\s*(.+)$/);
-      out.push(`<article${idAttr} class="project-card">`);
-      if (numMatch) {
-        out.push(
-          `<div class="project-head"><span class="project-num">${escapeHtml(numMatch[1])}</span><h3>${escapeHtml(numMatch[2])}</h3></div>`,
-        );
-      } else {
-        out.push(`<div class="project-head"><h3>${escapeHtml(title)}</h3></div>`);
-      }
-      inProjectCard = true;
+      out.push(`<section${idAttr} class="project-block">`);
+      out.push(`<h3 class="project-title">${escapeHtml(title)}</h3>`);
+      inProject = true;
       continue;
     }
 
-    if (inStackGrid && stackCategoryTitle) {
+    if (inStackTable && stackCategoryTitle) {
       stackCategoryLines.push(trimmed);
       continue;
     }
 
-    // Nested bullet inside project card
+    // Nested bullet inside project block
     if (raw.startsWith('  - ')) {
+      closeMetaTable();
       const content = raw.slice(4).trim();
       if (!inSubList) {
-        out.push('<ul class="proj-bullets">');
+        out.push('<ul class="proj-list">');
         inSubList = true;
       }
       out.push(`<li>${renderInline(content)}</li>`);
@@ -313,42 +283,38 @@ function renderBodyMarkdown(blocks) {
       }
       const content = trimmed.slice(2).trim();
 
-      // Special styled fields inside a project card
-      if (inProjectCard) {
-        const stackMatch = content.match(/^\*\*Технологический стек:\*\*\s*(.+)$/);
-        if (stackMatch) {
+      if (inProject) {
+        const kvMatch = content.match(/^\*\*(Назначение|Технологии|Ссылка):\*\*\s*(.+)$/);
+        if (kvMatch) {
           closeList();
-          out.push(`<div class="proj-field"><div class="proj-label">Технологический стек</div>${parseStackBadges(stackMatch[1])}</div>`);
+          if (!inMetaTable) {
+            out.push('<table class="meta-table"><tbody>');
+            inMetaTable = true;
+          }
+          const isLink = kvMatch[1] === 'Ссылка';
+          const tdCls = isLink ? ' class="meta-link"' : kvMatch[1] === 'Технологии' ? ' class="meta-tech"' : '';
+          out.push(
+            `<tr><th>${escapeHtml(kvMatch[1])}</th><td${tdCls}>${renderInline(kvMatch[2])}</td></tr>`,
+          );
           continue;
         }
-        const purposeMatch = content.match(/^\*\*Назначение и суть системы:\*\*\s*(.+)$/);
-        if (purposeMatch) {
+        if (/^\*\*Архитектура и ключевые инженерные решения:\*\*$/.test(content)) {
           closeList();
-          out.push(`<div class="proj-field"><div class="proj-label">Назначение и суть системы</div><p>${renderInline(purposeMatch[1])}</p></div>`);
-          continue;
-        }
-        const archMatch = content.match(/^\*\*Архитектура и ключевые инженерные решения:\*\*$/);
-        if (archMatch) {
-          closeList();
-          out.push(`<div class="proj-label proj-label-arch">Архитектура и ключевые инженерные решения</div>`);
-          continue;
-        }
-        const linkMatch = content.match(/^\*\*Ссылка на проект:\*\*\s*(.+)$/);
-        if (linkMatch) {
-          closeList();
-          out.push(`<div class="proj-link-row"><span class="proj-label-inline">Ссылка:</span> ${renderInline(linkMatch[1])}</div>`);
+          closeMetaTable();
+          out.push('<div class="proj-subhead">Архитектура и ключевые инженерные решения</div>');
           continue;
         }
       }
 
+      closeMetaTable();
       if (!inList) {
-        const ulClass =
+        const ulCls =
           currentSec === 'sec-achievements'
             ? 'class="achievements-list"'
             : currentSec === 'sec-profile'
-              ? 'class="profile-list"'
-              : 'class="clean-list"';
-        out.push(`<ul ${ulClass}>`);
+              ? 'class="formal-list"'
+              : 'class="formal-list"';
+        out.push(`<ul ${ulCls}>`);
         inList = true;
       }
       out.push(`<li>${renderInline(content)}</li>`);
@@ -356,11 +322,12 @@ function renderBodyMarkdown(blocks) {
     }
 
     closeList();
+    closeMetaTable();
     out.push(`<p class="body-p">${renderInline(trimmed)}</p>`);
   }
 
-  closeProjectCard();
-  closeStackGrid();
+  closeProject();
+  closeStackTable();
   closeList();
   return out.join('\n');
 }
@@ -375,29 +342,30 @@ function buildHtml(md) {
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <title>ALEZ — Хлистунов Артём · CV</title>
+  <title>ALEZ — Портфолио</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
   <style>
     @page {
       size: A4 portrait;
-      margin: 13.5mm 16mm 14.5mm 16mm;
-      @bottom-left {
-        content: "ALEZ · Хлистунов Артём — R&D Engineer CV · 2026";
-        font-family: "Noto Sans", "DejaVu Sans", sans-serif;
-        font-size: 7pt;
-        color: #7A7E8A;
-      }
-      @bottom-right {
-        content: "Стр. " counter(page) " из " counter(pages);
-        font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-        font-size: 7pt;
-        color: #7A7E8A;
+      margin: 15mm 18mm 18mm 18mm;
+      @bottom-center {
+        content: counter(page);
+        font-family: "Manrope", "Noto Sans", "DejaVu Sans", sans-serif;
+        font-size: 8.5pt;
+        color: #6B7080;
       }
     }
 
     @page :first {
-      margin: 18mm 20mm;
-      @bottom-left { content: none; }
-      @bottom-right { content: none; }
+      margin: 20mm 22mm;
+      @bottom-center {
+        content: none;
+      }
     }
 
     * {
@@ -408,178 +376,151 @@ function buildHtml(md) {
       margin: 0;
       padding: 0;
       background: #FFFFFF;
-      color: #111114;
-      font-family: "Noto Sans", "DejaVu Sans", "Liberation Sans", sans-serif;
-      font-size: 8.4pt;
-      line-height: 1.44;
+      color: #141519;
+      font-family: "Manrope", "Noto Sans", "DejaVu Sans", sans-serif;
+      font-size: 8.6pt;
+      line-height: 1.48;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
     a {
-      color: #111114;
+      color: #141519;
       text-decoration: none;
-      border-bottom: 1px solid #C9CDD6;
-    }
-
-    a:hover {
-      border-bottom-color: #111114;
+      border-bottom: 1px solid #C8CCD4;
     }
 
     code {
       font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 7.05pt;
-      background: #F4F5F8;
-      border: 1px solid #E2E4E9;
-      border-radius: 3px;
-      padding: 0.2px 3px;
-      color: #18181D;
+      font-size: 7.45pt;
+      color: #1C1E24;
+      background: #F5F6F8;
+      padding: 0.4px 2.5px;
+      border-radius: 2px;
     }
 
-    /* Page 1: Title Page */
+    /* ================= Page 1: Title Page ================= */
     .title-page {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 259mm;
+      min-height: 256mm;
       page-break-after: always;
       break-after: page;
     }
 
     .title-top-rule {
       width: 100%;
-      height: 2px;
-      background: #111114;
+      height: 1.5px;
+      background: #141519;
     }
 
-    .title-center {
+    .title-body {
       margin: auto 0;
-      padding: 0 2mm;
     }
 
-    .eyebrow {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 8pt;
+    .title-kicker {
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 8.5pt;
+      font-weight: 500;
       letter-spacing: 0.16em;
-      color: #6B7080;
+      color: #5C606C;
       margin-bottom: 10mm;
     }
 
     .brand {
-      font-size: 52pt;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 46pt;
       font-weight: 800;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       line-height: 1;
       margin: 0;
-      color: #111114;
-    }
-
-    .fullname {
-      font-size: 16pt;
-      font-weight: 600;
-      color: #353740;
-      margin-top: 4mm;
-      letter-spacing: 0.01em;
+      color: #141519;
     }
 
     .role {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 10.5pt;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 11pt;
       font-weight: 500;
-      color: #4A4D58;
+      color: #3D404A;
       margin-top: 6mm;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
     }
 
     .title-divider {
-      width: 28mm;
-      height: 1.5px;
-      background: #111114;
+      width: 24mm;
+      height: 1.25px;
+      background: #141519;
       margin: 9mm 0;
     }
 
     .title-summary {
-      max-width: 145mm;
-      font-size: 10.8pt;
-      line-height: 1.65;
-      color: #2B2D35;
+      max-width: 156mm;
+      font-size: 10pt;
+      line-height: 1.7;
+      color: #24262E;
       margin: 0;
+      text-align: left;
     }
 
     .title-footer {
-      border-top: 1px solid #E2E4E9;
+      border-top: 1px solid #D8DCE3;
       padding-top: 6mm;
     }
 
     .contact-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 3.5mm 10mm;
+      gap: 4mm 12mm;
     }
 
-    .contact-item {
+    .contact-row {
       display: flex;
       flex-direction: column;
-      gap: 0.8mm;
+      gap: 1.2mm;
     }
 
     .contact-label {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 7pt;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 6.4pt;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: #7A7E8A;
+      letter-spacing: 0.12em;
+      color: #6B7080;
     }
 
     .contact-value {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 8.8pt;
+      font-size: 9pt;
       font-weight: 500;
-      color: #111114;
+      color: #141519;
     }
 
     .contact-value a {
-      border-bottom: 1px solid #D1D4DC;
+      border-bottom: 1px solid #CDD1DA;
     }
 
-    /* Page 2: TOC */
+    /* ================= Page 2: TOC ================= */
     .toc-page {
-      display: flex;
-      flex-direction: column;
-      min-height: 259mm;
+      min-height: 256mm;
       page-break-after: always;
       break-after: page;
-      padding-top: 8mm;
-    }
-
-    .section-kicker {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 7.5pt;
-      letter-spacing: 0.15em;
-      color: #7A7E8A;
-      margin-bottom: 2.5mm;
+      padding-top: 6mm;
     }
 
     .toc-heading {
-      font-size: 22pt;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 17pt;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0 0 3mm 0;
-      color: #111114;
-      border-bottom: 1.5px solid #111114;
-      padding-bottom: 4mm;
-    }
-
-    .toc-note {
-      font-size: 8.5pt;
-      color: #636775;
+      letter-spacing: 0.01em;
       margin: 0 0 8mm 0;
+      padding-bottom: 3.5mm;
+      color: #141519;
+      border-bottom: 1.25px solid #141519;
     }
 
     .toc-list {
       display: flex;
       flex-direction: column;
-      gap: 0;
     }
 
     .toc-item {
@@ -587,28 +528,29 @@ function buildHtml(md) {
       align-items: baseline;
       gap: 3mm;
       border-bottom: none;
-      color: #111114;
+      color: #141519;
     }
 
     .toc-l1 {
-      font-size: 10.6pt;
+      font-size: 10.2pt;
       font-weight: 700;
-      padding: 3.4mm 0 2.6mm 0;
-      border-bottom: 1px solid #E2E4E9;
+      padding: 3.6mm 0 2.6mm 0;
+      border-bottom: 1px solid #E3E6EC;
     }
 
     .toc-l2 {
-      font-size: 9.4pt;
+      font-size: 9.2pt;
       font-weight: 500;
-      padding: 2mm 0 2mm 9mm;
-      color: #2A2C34;
+      padding: 2.2mm 0 2.2mm 8mm;
+      color: #2A2D35;
     }
 
     .toc-num {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 8.2pt;
-      color: #7A7E8A;
-      min-width: 8mm;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 7.4pt;
+      font-weight: 500;
+      color: #5C606C;
+      min-width: 9mm;
     }
 
     .toc-text {
@@ -617,32 +559,13 @@ function buildHtml(md) {
 
     .toc-dots {
       flex: 1;
-      border-bottom: 1px dotted #CFD3DC;
+      border-bottom: 1px dotted #CED2DB;
       transform: translateY(-2.5px);
     }
 
-    .toc-arrow {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 8pt;
-      color: #7A7E8A;
-    }
-
-    .toc-meta {
-      margin-top: auto;
-      border-top: 1px solid #E2E4E9;
-      padding-top: 4mm;
-      font-size: 7.8pt;
-      color: #6E7280;
-      line-height: 1.65;
-    }
-
-    /* Main Content */
-    .body-content {
-      display: block;
-    }
-
+    /* ================= Formal Content ================= */
     .section-spacer {
-      height: 4.5mm;
+      height: 5.5mm;
     }
 
     .page-break {
@@ -651,226 +574,218 @@ function buildHtml(md) {
     }
 
     .section-h2 {
-      display: flex;
-      align-items: baseline;
-      gap: 3mm;
-      font-size: 13pt;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 11.8pt;
       font-weight: 700;
-      letter-spacing: -0.015em;
-      color: #111114;
-      margin: 0 0 2.8mm 0;
-      padding-bottom: 1.6mm;
-      border-bottom: 1.5px solid #111114;
+      letter-spacing: 0.01em;
+      color: #141519;
+      margin: 0 0 3.5mm 0;
+      padding-bottom: 2mm;
+      border-bottom: 1.25px solid #141519;
       break-after: avoid;
       page-break-after: avoid;
-    }
-
-    .sec-index {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 8.8pt;
-      font-weight: 600;
-      color: #6B7080;
     }
 
     .body-p {
-      margin: 0 0 2.2mm 0;
-      color: #25272F;
-      font-size: 8.2pt;
-      line-height: 1.46;
+      margin: 0 0 2.6mm 0;
+      color: #23252C;
+      font-size: 8.4pt;
+      line-height: 1.5;
+      text-align: justify;
     }
 
-    .profile-list, .clean-list {
-      margin: 0 0 2.5mm 0;
-      padding-left: 4.2mm;
+    .formal-list {
+      margin: 0 0 2.6mm 0;
+      padding-left: 4.5mm;
     }
 
-    .profile-list li, .clean-list li {
+    .formal-list li {
       margin-bottom: 1.6mm;
-      color: #22242C;
-      font-size: 8pt;
-      line-height: 1.44;
+      color: #23252C;
+      font-size: 8.15pt;
+      line-height: 1.46;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    /* Project Cards */
-    .project-card {
-      border: 1px solid #E2E4E9;
-      border-left: 2.5px solid #111114;
-      border-radius: 4px;
-      padding: 2.7mm 4mm 2.4mm 4mm;
-      margin: 0 0 2.9mm 0;
-      background: #FFFFFF;
+    /* Formal Project Entries (NO cards, NO thick side bars, NO pill clouds) */
+    .project-block {
+      padding: 0 0 2.6mm 0;
+      margin: 0 0 3mm 0;
+      border-bottom: 1px solid #DCDEE5;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .project-head {
-      display: flex;
-      align-items: baseline;
-      gap: 2.2mm;
-      margin-bottom: 1.4mm;
-      padding-bottom: 1.1mm;
-      border-bottom: 1px solid #ECEEF2;
+    .project-block:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .project-title {
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #141519;
+      margin: 0 0 1.4mm 0;
       break-after: avoid;
       page-break-after: avoid;
     }
 
-    .project-num {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 8pt;
-      font-weight: 600;
-      color: #6B7080;
-    }
-
-    .project-head h3 {
-      margin: 0;
-      font-size: 10.2pt;
-      font-weight: 700;
-      color: #111114;
-      letter-spacing: -0.01em;
-    }
-
-    .proj-field {
-      margin-bottom: 1.4mm;
-    }
-
-    .proj-field p {
-      margin: 0;
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 1.6mm 0;
       font-size: 7.75pt;
       line-height: 1.37;
-      color: #24262E;
     }
 
-    .proj-label {
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 6.2pt;
+    .meta-table tr {
+      border-top: 0.75px solid #ECEDF1;
+    }
+
+    .meta-table tr:last-child {
+      border-bottom: 0.75px solid #ECEDF1;
+    }
+
+    .meta-table th {
+      width: 26mm;
+      text-align: left;
+      vertical-align: top;
+      padding: 1mm 3mm 1mm 0;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 6.1pt;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: #6E7280;
-      margin-bottom: 0.7mm;
-    }
-
-    .proj-label-arch {
-      margin-top: 0.6mm;
-    }
-
-    .stack-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.95mm;
-    }
-
-    .tag {
-      display: inline-block;
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 6.4pt;
-      font-weight: 500;
-      color: #1B1C22;
-      background: #F4F5F8;
-      border: 1px solid #DFE2E8;
-      border-radius: 3px;
-      padding: 0.35mm 1.45mm;
-      line-height: 1.18;
+      letter-spacing: 0.08em;
+      color: #636773;
       white-space: nowrap;
     }
 
-    .proj-bullets {
-      margin: 0 0 1.2mm 0;
+    .meta-table td {
+      padding: 0.95mm 0;
+      vertical-align: top;
+      color: #202229;
+    }
+
+    .meta-tech {
+      font-weight: 500;
+      color: #1B1D23;
+    }
+
+    .meta-link {
+      font-size: 7.45pt;
+    }
+
+    .proj-subhead {
+      font-size: 7.65pt;
+      font-weight: 700;
+      color: #1C1E24;
+      margin: 1.3mm 0 0.9mm 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .proj-list {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .proj-list li {
+      position: relative;
       padding-left: 3.8mm;
-    }
-
-    .proj-bullets li {
-      margin-bottom: 0.85mm;
-      font-size: 7.35pt;
+      margin-bottom: 0.8mm;
+      font-size: 7.45pt;
       line-height: 1.33;
-      color: #24262E;
+      color: #23252C;
+      text-align: left;
     }
 
-    .proj-bullets li:last-child {
+    .proj-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #6B7080;
+    }
+
+    .proj-list li:last-child {
       margin-bottom: 0;
-    }
-
-    .proj-link-row {
-      margin-top: 1.2mm;
-      padding-top: 1.05mm;
-      border-top: 1px solid #ECEEF2;
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 6.8pt;
-      color: #464A56;
-    }
-
-    .proj-label-inline {
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-size: 6.3pt;
-      color: #7A7E8A;
-      margin-right: 1.5mm;
     }
 
     /* Achievements */
     .achievements-list {
       list-style: none;
-      margin: 0 0 2mm 0;
+      margin: 0 0 3mm 0;
       padding: 0;
     }
 
     .achievements-list li {
-      border-left: 2px solid #C9CDD6;
-      padding: 1.2mm 0 1.2mm 3.6mm;
-      margin-bottom: 2mm;
-      font-size: 8.15pt;
-      line-height: 1.44;
-      color: #24262E;
+      padding: 2.3mm 0;
+      border-bottom: 0.75px solid #E4E6EC;
+      font-size: 8.3pt;
+      line-height: 1.48;
+      color: #202229;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    /* Stack Grid */
-    .stack-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2.5mm;
-      margin-top: 1.5mm;
+    .achievements-list li:last-child {
+      border-bottom: 0.75px solid #E4E6EC;
     }
 
-    .stack-cat {
-      border: 1px solid #E2E4E9;
-      border-radius: 4px;
-      padding: 2.5mm 3.2mm;
+    /* Formal Stack Table */
+    .stack-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1mm;
+    }
+
+    .stack-table tr {
+      border-bottom: 0.75px solid #E4E6EC;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .stack-cat-wide {
-      grid-column: 1 / -1;
-      background: #FAFBFD;
-    }
-
-    .stack-cat h4 {
-      margin: 0 0 1.5mm 0;
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 6.7pt;
-      font-weight: 700;
+    .stack-table th {
+      width: 56mm;
+      text-align: left;
+      vertical-align: top;
+      padding: 2.6mm 4mm 2.6mm 0;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 6.4pt;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: #555966;
+      letter-spacing: 0.06em;
+      color: #4D515C;
+      line-height: 1.45;
     }
 
-    .math-line {
-      margin: 0;
-      font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
-      font-size: 7.3pt;
+    .stack-table td {
+      vertical-align: top;
+      padding: 2.5mm 0;
+      font-size: 8.2pt;
       line-height: 1.5;
-      color: #1B1C22;
+      color: #181A20;
+    }
+
+    .stack-row-math th {
+      padding-top: 3.4mm;
+      color: #141519;
+    }
+
+    .stack-row-math td {
+      padding-top: 3.3mm;
+      font-weight: 500;
     }
   </style>
 </head>
 <body>
   ${titleHtml}
   ${tocHtml}
-  <main class="body-content">
+  <main>
     ${bodyHtml}
   </main>
 </body>
@@ -894,7 +809,13 @@ async function main() {
   try {
     const page = await browser.newPage();
     await page.goto(`file://${tmpHtml}`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
     await page.emulateMedia({ media: 'print' });
+
+    const loadedFonts = await page.evaluate(() =>
+      [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family} ${f.weight}`),
+    );
+    console.log('Loaded fonts:', [...new Set(loadedFonts)].join(', '));
 
     fs.mkdirSync(path.dirname(OUT_PDF), { recursive: true });
     await page.pdf({
