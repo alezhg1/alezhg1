@@ -1,30 +1,29 @@
 import { COPY, type Lang } from './i18n';
-import type { PortfolioSection } from '../components/PortfolioViews';
 
 const BASE_TITLES: Record<Lang, string> = {
-  ru: 'ALEZ — Systems & AI Engineer | Портфолио и проекты (alezhg1)',
-  en: 'ALEZ — Systems & AI Engineer | Portfolio & Projects (alezhg1)',
+  ru: 'ALEZ — R&D инженер | Портфолио и проекты (alezhg1)',
+  en: 'ALEZ — R&D Engineer | Portfolio & Projects (alezhg1)',
 };
 
 const BASE_DESCRIPTIONS: Record<Lang, string> = {
-  ru: 'Портфолио ALEZ (alezhg1), Systems & AI Engineer: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
-  en: 'Portfolio of ALEZ (alezhg1), Systems & AI Engineer: Gargantua, Grail OS, PSYCHOLOG, My Achievements, apathy_mod. Systems engineering, AI, and security.',
+  ru: 'Портфолио Хлистунова Артёма (ALEZ / alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
+  en: 'Portfolio of Artem Khlistunov (ALEZ / alezhg1), R&D Engineer: Gargantua, Grail OS, PSYCHOLOG, My Achievements, apathy_mod. Systems engineering, AI, and security.',
 };
 
-const SECTION_SET = new Set<PortfolioSection>(['projects', 'stack', 'achievements', 'contact']);
+const KNOWN_ANCHORS = new Set(['home', 'projects', 'achievements', 'stack', 'contact']);
 
-function stripKnownRouteSuffix(pathname: string): string {
+function stripProjectRouteSuffix(pathname: string): string {
   const clean = pathname.replace(/\/index\.html$/i, '');
   const parts = clean.split('/').filter(Boolean);
 
   if (parts.length >= 2 && parts[parts.length - 2] === 'projects') {
     const candidate = parts[parts.length - 1];
-    if (COPY.ru.projects.items.some((p) => p.id === candidate)) {
+    if (COPY.ru.projects.items.some((p) => p.slug === candidate)) {
       const rootParts = parts.slice(0, -2);
       return rootParts.length ? `/${rootParts.join('/')}/` : '/';
     }
   }
-  if (parts.length >= 1 && SECTION_SET.has(parts[parts.length - 1] as PortfolioSection)) {
+  if (parts.length >= 1 && parts[parts.length - 1] === 'projects') {
     const rootParts = parts.slice(0, -1);
     return rootParts.length ? `/${rootParts.join('/')}/` : '/';
   }
@@ -32,9 +31,8 @@ function stripKnownRouteSuffix(pathname: string): string {
 }
 
 /**
- * Resolves the root path prefix of the deployed app (e.g. "/" in dev,
- * "/alezhg1/" on GitHub Pages project sites, or safely derived from pathname
- * when built with relative "./" base).
+ * Resolves the root path prefix using import.meta.env.BASE_URL
+ * (handles GitHub Pages project paths like /alezhg1/ as well as relative ./ builds).
  */
 export function getAppBasePath(): string {
   const envBase = import.meta.env.BASE_URL;
@@ -42,40 +40,30 @@ export function getAppBasePath(): string {
     return envBase.endsWith('/') ? envBase : `${envBase}/`;
   }
   if (typeof window === 'undefined') return '/';
-  return stripKnownRouteSuffix(window.location.pathname);
+  return stripProjectRouteSuffix(window.location.pathname);
 }
 
-export function buildRoutePath(
-  section: PortfolioSection | null,
-  projectId?: string | null,
-): string {
+export function buildHomePath(anchor?: string): string {
   const base = getAppBasePath();
-  if (!section) return base;
-  if (section === 'projects' && projectId) {
-    return `${base}projects/${projectId}/`;
-  }
-  return `${base}${section}/`;
+  if (!anchor || anchor === 'home') return base;
+  return `${base}#${anchor}`;
+}
+
+export function buildProjectPath(slug: string): string {
+  return `${getAppBasePath()}projects/${slug}/`;
 }
 
 export function parseLocationRoute(): {
-  section: PortfolioSection | null;
-  projectId: string | null;
+  projectSlug: string | null;
+  anchor: string | null;
 } {
-  if (typeof window === 'undefined') return { section: null, projectId: null };
+  if (typeof window === 'undefined') return { projectSlug: null, anchor: null };
 
-  // Support legacy hash URLs (#projects, #projects/gargantua, etc.) gracefully
   const hashRaw = window.location.hash.replace(/^#\/?/, '').trim();
-  if (hashRaw) {
-    const [seg, sub] = hashRaw.split('/');
-    if (seg === 'home') return { section: null, projectId: null };
-    if (seg === 'projects') {
-      if (sub && COPY.ru.projects.items.some((p) => p.id === sub)) {
-        return { section: 'projects', projectId: sub };
-      }
-      return { section: 'projects', projectId: null };
-    }
-    if (SECTION_SET.has(seg as PortfolioSection)) {
-      return { section: seg as PortfolioSection, projectId: null };
+  if (hashRaw.startsWith('projects/')) {
+    const slug = hashRaw.slice('projects/'.length).replace(/\/+$/, '');
+    if (COPY.ru.projects.items.some((p) => p.slug === slug)) {
+      return { projectSlug: slug, anchor: null };
     }
   }
 
@@ -86,19 +74,21 @@ export function parseLocationRoute(): {
   }
   rel = rel.replace(/^\/+|\/index\.html$/gi, '').replace(/\/+$/g, '');
 
-  if (!rel) return { section: null, projectId: null };
-
-  const [seg, sub] = rel.split('/');
-  if (seg === 'projects') {
-    if (sub && COPY.ru.projects.items.some((p) => p.id === sub)) {
-      return { section: 'projects', projectId: sub };
+  if (rel) {
+    const [seg, sub] = rel.split('/');
+    if (seg === 'projects' && sub && COPY.ru.projects.items.some((p) => p.slug === sub)) {
+      return { projectSlug: sub, anchor: null };
     }
-    return { section: 'projects', projectId: null };
+    if (KNOWN_ANCHORS.has(seg)) {
+      return { projectSlug: null, anchor: seg };
+    }
   }
-  if (SECTION_SET.has(seg as PortfolioSection)) {
-    return { section: seg as PortfolioSection, projectId: null };
+
+  if (hashRaw && KNOWN_ANCHORS.has(hashRaw)) {
+    return { projectSlug: null, anchor: hashRaw };
   }
-  return { section: null, projectId: null };
+
+  return { projectSlug: null, anchor: null };
 }
 
 function setMetaContent(selector: string, content: string): void {
@@ -111,35 +101,19 @@ function setLinkHref(selector: string, href: string): void {
   if (el) el.setAttribute('href', href);
 }
 
-export function updateDocumentSeo(
-  lang: Lang,
-  section: PortfolioSection | null,
-  projectId: string | null,
-): void {
+export function updateDocumentSeo(lang: Lang, projectSlug: string | null): void {
   if (typeof document === 'undefined') return;
 
   const t = COPY[lang];
   let title = BASE_TITLES[lang];
   let description = BASE_DESCRIPTIONS[lang];
 
-  if (section === 'projects' && projectId) {
-    const project = t.projects.items.find((p) => p.id === projectId);
+  if (projectSlug) {
+    const project = t.projects.items.find((p) => p.slug === projectSlug);
     if (project) {
-      title = `${project.title} — ALEZ | Systems & AI Engineer`;
+      title = `${project.title} — ALEZ | R&D инженер`;
       description = project.summary.slice(0, 160);
     }
-  } else if (section === 'projects') {
-    title = `${t.projects.title} — ALEZ | Systems & AI Engineer`;
-    description = t.projects.subtitle;
-  } else if (section === 'stack') {
-    title = `${t.stack.title} — ALEZ | Systems & AI Engineer`;
-    description = t.stack.subtitle;
-  } else if (section === 'achievements') {
-    title = `${t.achievements.title} — ALEZ | Systems & AI Engineer`;
-    description = t.achievements.subtitle;
-  } else if (section === 'contact') {
-    title = `${t.contact.title} — ALEZ | Systems & AI Engineer`;
-    description = t.contact.bio;
   }
 
   document.title = title;
@@ -151,7 +125,9 @@ export function updateDocumentSeo(
   setMetaContent('meta[name="twitter:title"]', title);
   setMetaContent('meta[name="twitter:description"]', description);
 
-  const canonicalUrl = `${window.location.origin}${buildRoutePath(section, projectId)}`;
+  const canonicalUrl = `${window.location.origin}${
+    projectSlug ? buildProjectPath(projectSlug) : getAppBasePath()
+  }`;
   setMetaContent('meta[property="og:url"]', canonicalUrl);
   setLinkHref('link[rel="canonical"]', canonicalUrl);
 }

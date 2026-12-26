@@ -9,18 +9,31 @@ export interface SeoRouteDef {
   buildFallbackHtml: (basePrefix: string) => string;
 }
 
+const BIO =
+  'Занимаюсь проектированием защищённых программных систем, численным моделированием физических процессов и прикладным машинным обучением. Работаю на стыке системного программирования (Linux, Rust, C++), информационной безопасности, математики и ИИ — от сборки кастомных ОС и криптографических архитектур до релятивистских шейдерных симуляций, локального дообучения языковых моделей и автономных веб-приложений.';
+
 const PROJECTS = [
   {
     id: 'gargantua',
     title: 'Gargantua',
     type: 'SoftwareSourceCode',
+    keyStack: 'WebGL 2.0 · GLSL · DOPRI5',
     summary:
       'Интерактивная численная симуляция вращающейся чёрной дыры в метрике Керра на WebGL 2.0 / GLSL с обратной трассировкой нулевых геодезических и релятивистским аккреционным диском.',
+  },
+  {
+    id: 'grail-os',
+    title: 'Grail OS',
+    type: 'SoftwareApplication',
+    keyStack: 'Linux Kernel · Rust · Wayland · C',
+    summary:
+      'Минималистичная операционная система на базе ядра Linux 6.12.5 и кастомного Wayland-композитора на Rust, работающая целиком в оперативной памяти (~47 МБ в простое) с акцентом на приватность.',
   },
   {
     id: 'psycholog',
     title: 'ПСИХОЛОГ',
     type: 'SoftwareApplication',
+    keyStack: 'React · Node.js · SQLite · AES-256',
     summary:
       'Автономное локальное веб-приложение для ведения базы знаний, бесконечных досок, 3D-графа связей, календаря привычек и криптографически защищённого хранилища данных без сторонних серверов.',
   },
@@ -28,50 +41,60 @@ const PROJECTS = [
     id: 'my-achievements',
     title: 'Мои достижения',
     type: 'WebApplication',
+    keyStack: 'Python · Django · Telegram Bot',
     summary:
       'Веб-система на Django с ролевой моделью доступа (ученики, учителя, администраторы), аналитикой прогресса по классам, кастомной админ-панелью и интеграцией с Telegram-ботом.',
-  },
-  {
-    id: 'grail-os',
-    title: 'Grail OS',
-    type: 'SoftwareApplication',
-    summary:
-      'Минималистичная операционная система на базе ядра Linux 6.12.5 и кастомного Wayland-композитора на Rust, работающая целиком в оперативной памяти с акцентом на приватность и защиту от утечек.',
   },
   {
     id: 'apathy-mod',
     title: 'apathy_mod',
     type: 'SoftwareSourceCode',
+    keyStack: 'Python · Telethon · aiosqlite',
     summary:
       'Асинхронный наблюдатель и локальный архиватор личных чатов Telegram на Python и SQLite с отслеживанием истории правок, уведомлениями об удалённых сообщениях и фильтрацией медиа.',
   },
 ] as const;
 
-const BIO =
-  'Проектирую высокопроизводительные и защищённые программные системы с нуля. Работаю на пересечении системной разработки (Linux, Rust, C++), информационной безопасности, численного моделирования и прикладного ИИ — от низкоуровневой архитектуры и криптографии до обучения нейросетей и научных визуализаций.';
+const ACHIEVEMENTS = [
+  {
+    title: 'Победитель хакатона «Nuclear IT HACK 2026»',
+    context: 'нейросинтез многоплоскостной дифракционной оптики (Physics-Informed DL).',
+  },
+  {
+    title: 'Двукратный победитель хакатона «Цифровая эра транспорта»',
+    context: 'разработка и защита прикладных программных систем.',
+  },
+  {
+    title: 'Призёр 81-х Дней науки МИСИС',
+    context: 'численное моделирование гравитационного линзирования чёрной дыры.',
+  },
+  {
+    title: 'Участник конференции молодых учёных ИКИ РАН',
+    context: 'доклад по трассировке нулевых геодезических в метрике Керра.',
+  },
+] as const;
 
-const STACK_GROUPS = [
+const STACK_CATEGORIES = [
   {
     title: 'Programming',
     items: 'Python · C++ · C · Rust · TypeScript · JavaScript · GLSL · SQL · Bash',
   },
   {
-    title: 'Machine Learning & AI',
-    items:
-      'PyTorch · Fine-Tuning · LoRA / SFT · RAG · Embeddings · LLM Inference · Ollama / GGUF · Computer Vision · Physics-Informed DL',
+    title: 'Scientific Computing',
+    items: 'Physics-Informed DL · Numerical Simulation · Ray Tracing · DOPRI5 · Optical Synthesis',
   },
   {
-    title: 'Scientific Computing',
+    title: 'Machine Learning & AI',
     items:
-      'Numerical Simulation · Ray Tracing · DOPRI5 · Optical Neural Synthesis · Feature Engineering',
+      'PyTorch · Fine-Tuning · LoRA / SFT · RAG · Embeddings · LLM Inference · Ollama / GGUF · Computer Vision',
   },
   {
     title: 'Computer Graphics',
-    items: 'WebGL 2.0 · Three.js · Canvas 2D · Pygame · Unreal Engine 5 · ACES / Bloom',
+    items: 'WebGL 2.0 · Three.js · Canvas 2D · Pygame · ACES / Bloom',
   },
   {
     title: 'Web Engineering',
-    items: 'React 19 · Vite · Tailwind CSS · PWA · Service Workers · HTML / CSS',
+    items: 'React 19 · Vite · Tailwind CSS · PWA · Service Workers · HTML · CSS',
   },
   {
     title: 'Data & Backend',
@@ -89,59 +112,33 @@ const STACK_GROUPS = [
     title: 'Infrastructure & Robotics',
     items: 'Git · GitHub Actions · Self-Host · QEMU · Telethon · Arduino / Dobot',
   },
-  {
-    title: 'Математический и алгоритмический инструментарий',
-    items:
-      'Numerical Integration · Differential Equations · General Relativity (Kerr Metric) · Gradient Optimization · Linear Algebra · Computational Geometry · Force-Directed Graph Layout · Cryptographic Primitives',
-  },
 ] as const;
 
-const ACHIEVEMENTS = [
-  {
-    year: '2026',
-    title: 'Релиз архитектуры Grail OS v1',
-    context: 'Локальная рабочая среда · Полная изоляция клиентского хранилища',
-  },
-  {
-    year: '2025',
-    title: 'Запуск прототипа ПСИХОЛОГ',
-    context: 'Интерактивный нейрограф · Более 140 тестовых графов рефлексии',
-  },
-  {
-    year: '2025',
-    title: 'Победа в закрытом хакатоне системной визуализации',
-    context: 'Номинация «Производительность и визуальная строгость»',
-  },
-  {
-    year: '2024',
-    title: 'Серия публикаций о физике частиц в вебе',
-    context: 'Разбор offscreen-сэмплирования, curl-шума и батчинга в Canvas 2D',
-  },
-] as const;
+const MATH_TOOLKIT =
+  'Numerical Integration · Differential Equations · General Relativity (Kerr Metric) · Gradient Optimization · Linear Algebra · Computational Geometry · Force-Directed Graph Layout · Cryptographic Primitives';
 
 function routeHref(basePrefix: string, relPath: string): string {
   const clean = relPath.replace(/^\/+/, '');
   return clean ? `${basePrefix}${clean}` : basePrefix;
 }
 
-function buildNavHtml(basePrefix: string): string {
-  return `<header>
-          <p><a href="${routeHref(basePrefix, '')}" style="color:#fff;font-weight:800;text-decoration:none;letter-spacing:0.18em;">ALEZ</a></p>
-          <nav aria-label="Основная навигация">
-            <a href="${routeHref(basePrefix, '')}" style="color:#b2b2be;margin-right:16px;">Главная</a>
-            <a href="${routeHref(basePrefix, 'projects/')}" style="color:#b2b2be;margin-right:16px;">Проекты</a>
-            <a href="${routeHref(basePrefix, 'stack/')}" style="color:#b2b2be;margin-right:16px;">Стек</a>
-            <a href="${routeHref(basePrefix, 'achievements/')}" style="color:#b2b2be;margin-right:16px;">Достижения</a>
-            <a href="${routeHref(basePrefix, 'contact/')}" style="color:#b2b2be;">Контакт</a>
-          </nav>
-        </header>`;
-}
+function wrapFallback(basePrefix: string, bodyHtml: string, isProjectPage = false): string {
+  const nav = isProjectPage
+    ? `<nav aria-label="Основная навигация"><a href="${routeHref(basePrefix, '#projects')}" style="color:#8F8F9E;">← Назад к портфолио</a></nav>`
+    : `<nav aria-label="Основная навигация">
+            <a href="#projects" style="color:#8F8F9E;margin-right:16px;">Проекты</a>
+            <a href="#achievements" style="color:#8F8F9E;margin-right:16px;">Достижения</a>
+            <a href="#stack" style="color:#8F8F9E;margin-right:16px;">Стек</a>
+            <a href="#contact" style="color:#8F8F9E;">Контакт</a>
+          </nav>`;
 
-function wrapFallback(basePrefix: string, bodyHtml: string): string {
   return `<!-- Static semantic HTML rendered immediately for search crawlers before React mounts -->
-      <div style="background:#050507;color:#d0d0d8;font-family:Manrope,system-ui,sans-serif;max-width:960px;margin:0 auto;padding:48px 24px;line-height:1.6;">
-        ${buildNavHtml(basePrefix)}
-        <main>
+      <div style="background:#070709;color:#F3F3F6;font-family:Manrope,system-ui,sans-serif;max-width:960px;margin:0 auto;padding:48px 24px;line-height:1.6;">
+        <header style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1D1D26;padding-bottom:16px;">
+          <a href="${routeHref(basePrefix, '')}" style="color:#F3F3F6;font-weight:800;text-decoration:none;letter-spacing:0.18em;">ALEZ</a>
+          ${nav}
+        </header>
+        <main style="margin-top:32px;">
           ${bodyHtml}
         </main>
       </div>`;
@@ -153,7 +150,7 @@ function personEntity(siteUrl: string) {
     '@id': `${siteUrl}#person`,
     name: 'ALEZ',
     alternateName: ['alezhg1', 'Хлистунов Артём', 'Artem Khlistunov'],
-    jobTitle: 'Systems & AI Engineer',
+    jobTitle: 'R&D Engineer',
     description: BIO,
     url: siteUrl,
     image: `${siteUrl}og-image.jpg`,
@@ -181,7 +178,7 @@ function personEntity(siteUrl: string) {
   };
 }
 
-function buildBreadcrumb(siteUrl: string, items: Array<{name: string; path: string}>) {
+function buildBreadcrumb(siteUrl: string, items: Array<{ name: string; path: string }>) {
   return {
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, idx) => ({
@@ -198,9 +195,9 @@ export const SEO_ROUTES: SeoRouteDef[] = [
     path: '/',
     priority: '1.0',
     changefreq: 'weekly',
-    title: 'ALEZ — Systems & AI Engineer | Портфолио и проекты (alezhg1)',
+    title: 'ALEZ — R&D инженер | Портфолио и проекты (alezhg1)',
     description:
-      'Портфолио ALEZ (alezhg1), Systems & AI Engineer: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
+      'Портфолио Хлистунова Артёма (ALEZ / alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
     buildJsonLd: (siteUrl) => ({
       '@context': 'https://schema.org',
       '@graph': [
@@ -209,102 +206,71 @@ export const SEO_ROUTES: SeoRouteDef[] = [
           '@type': 'ProfilePage',
           '@id': `${siteUrl}#profile`,
           url: siteUrl,
-          name: 'ALEZ — Systems & AI Engineer | Портфолио и проекты (alezhg1)',
+          name: 'ALEZ — R&D инженер | Портфолио и проекты (alezhg1)',
           description:
-            'Портфолио ALEZ (alezhg1), Systems & AI Engineer: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod. Системное программирование, ИИ и безопасность.',
+            'Портфолио Хлистунова Артёма (ALEZ / alezhg1), R&D инженер: Gargantua, Grail OS, ПСИХОЛОГ, Мои достижения, apathy_mod.',
           inLanguage: ['ru', 'en'],
-          mainEntity: {'@id': `${siteUrl}#person`},
+          mainEntity: { '@id': `${siteUrl}#person` },
+          hasPart: PROJECTS.map((p) => ({
+            '@type': p.type,
+            name: p.title,
+            description: p.summary,
+            url: `${siteUrl}projects/${p.id}/`,
+          })),
         },
       ],
     }),
     buildFallbackHtml: (basePrefix) =>
       wrapFallback(
         basePrefix,
-        `<h1 style="color:#fff;font-size:2rem;margin-top:32px;">ALEZ — Systems &amp; AI Engineer</h1>
-          <p>${BIO}</p>
-          <section style="margin-top:40px;">
-            <h2 style="color:#fff;">Проекты</h2>
+        `<section id="home">
+            <p style="color:#8F8F9E;">Хлистунов Артём · 17 лет · Москва</p>
+            <h1 style="color:#F3F3F6;font-size:2.2rem;">R&amp;D инженер</h1>
+            <p>${BIO}</p>
+          </section>
+          <section id="projects" style="margin-top:40px;border-top:1px solid #1D1D26;padding-top:24px;">
+            <h2 style="color:#F3F3F6;">Проекты</h2>
             ${PROJECTS.map(
               (p) =>
-                `<article>
-                  <h3><a href="${routeHref(basePrefix, `projects/${p.id}/`)}" style="color:#fff;">${p.title}</a></h3>
-                  <p>${p.summary}</p>
+                `<article style="margin-top:16px;padding:16px;border:1px solid #1D1D26;border-radius:12px;background:#0F0F13;">
+                  <h3><a href="${routeHref(basePrefix, `projects/${p.id}/`)}" style="color:#F3F3F6;text-decoration:none;">${p.title}</a></h3>
+                  <p style="color:#8F8F9E;">${p.summary}</p>
+                  <p style="font-size:0.85rem;color:#8F8F9E;">${p.keyStack} — <a href="${routeHref(basePrefix, `projects/${p.id}/`)}" style="color:#F3F3F6;">Открыть →</a></p>
                 </article>`,
             ).join('\n            ')}
           </section>
-          <section style="margin-top:40px;">
-            <h2 style="color:#fff;"><a href="${routeHref(basePrefix, 'stack/')}" style="color:#fff;">Технологический стек</a></h2>
+          <section id="achievements" style="margin-top:40px;border-top:1px solid #1D1D26;padding-top:24px;">
+            <h2 style="color:#F3F3F6;">Достижения и конференции</h2>
             <ul>
-              ${STACK_GROUPS.map((g) => `<li><strong>${g.title}:</strong> ${g.items}</li>`).join('\n              ')}
+              ${ACHIEVEMENTS.map((a) => `<li><strong>${a.title}</strong> — ${a.context}</li>`).join('\n              ')}
             </ul>
           </section>
-          <section style="margin-top:40px;">
-            <h2 style="color:#fff;"><a href="${routeHref(basePrefix, 'achievements/')}" style="color:#fff;">Достижения</a></h2>
+          <section id="stack" style="margin-top:40px;border-top:1px solid #1D1D26;padding-top:24px;">
+            <h2 style="color:#F3F3F6;">Технологический стек</h2>
             <ul>
-              ${ACHIEVEMENTS.map((a) => `<li>${a.year} — ${a.title} (${a.context})</li>`).join('\n              ')}
+              ${STACK_CATEGORIES.map((c) => `<li><strong>${c.title}:</strong> ${c.items}</li>`).join('\n              ')}
             </ul>
+            <p><strong>Математический инструментарий:</strong> ${MATH_TOOLKIT}</p>
           </section>
-          <section style="margin-top:40px;">
-            <h2 style="color:#fff;"><a href="${routeHref(basePrefix, 'contact/')}" style="color:#fff;">Контакт</a></h2>
-            <p>Хлистунов Артём (ALEZ / alezhg1), R&amp;D Engineer. Email: <a href="mailto:azimovroon@gmail.com" style="color:#fff;">azimovroon@gmail.com</a>, Telegram: <a href="https://t.me/newzellandtg" style="color:#fff;">@newzellandtg</a>, GitHub: <a href="https://github.com/alezhg1" style="color:#fff;">https://github.com/alezhg1</a>.</p>
+          <section id="contact" style="margin-top:40px;border-top:1px solid #1D1D26;padding-top:24px;">
+            <h2 style="color:#F3F3F6;">Контакт</h2>
+            <p>Открыт к обсуждению любых вопросов и задач, продуктовых прототипов и готовых систем.</p>
+            <ul>
+              <li>Имя: Хлистунов Артём</li>
+              <li>Роль: R&amp;D Engineer</li>
+              <li>Email: <a href="mailto:azimovroon@gmail.com" style="color:#F3F3F6;">azimovroon@gmail.com</a></li>
+              <li>Telegram: <a href="https://t.me/newzellandtg" style="color:#F3F3F6;">@newzellandtg</a></li>
+              <li>GitHub: <a href="https://github.com/alezhg1" style="color:#F3F3F6;">https://github.com/alezhg1</a></li>
+            </ul>
           </section>`,
-      ),
-  },
-  {
-    path: '/projects/',
-    priority: '0.9',
-    changefreq: 'weekly',
-    title: 'Проекты — ALEZ | Systems & AI Engineer (alezhg1)',
-    description:
-      'Избранные проекты ALEZ (alezhg1): Gargantua, ПСИХОЛОГ, Мои достижения, Grail OS и apathy_mod. Разработка, прототипы и исследовательские системы.',
-    buildJsonLd: (siteUrl) => ({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'CollectionPage',
-          url: `${siteUrl}projects/`,
-          name: 'Проекты — ALEZ',
-          description:
-            'Избранные проекты ALEZ (alezhg1): Gargantua, ПСИХОЛОГ, Мои достижения, Grail OS и apathy_mod.',
-          inLanguage: ['ru', 'en'],
-          mainEntity: {
-            '@type': 'ItemList',
-            itemListElement: PROJECTS.map((p, idx) => ({
-              '@type': 'ListItem',
-              position: idx + 1,
-              name: p.title,
-              url: `${siteUrl}projects/${p.id}/`,
-            })),
-          },
-        },
-        buildBreadcrumb(siteUrl, [
-          {name: 'Главная', path: '/'},
-          {name: 'Проекты', path: '/projects/'},
-        ]),
-      ],
-    }),
-    buildFallbackHtml: (basePrefix) =>
-      wrapFallback(
-        basePrefix,
-        `<h1 style="color:#fff;">ALEZ — Systems &amp; AI Engineer</h1>
-          <h2 style="color:#fff;">Проекты</h2>
-          <p>Избранные разработки, прототипы и исследовательские системы.</p>
-          ${PROJECTS.map(
-            (p) =>
-              `<article style="margin-top:24px;">
-                <h3><a href="${routeHref(basePrefix, `projects/${p.id}/`)}" style="color:#fff;">${p.title}</a></h3>
-                <p>${p.summary}</p>
-                <p><a href="${routeHref(basePrefix, `projects/${p.id}/`)}" style="color:#d0d0d8;">Открыть проект →</a></p>
-              </article>`,
-          ).join('\n          ')}`,
       ),
   },
   ...PROJECTS.map(
     (project): SeoRouteDef => ({
       path: `/projects/${project.id}/`,
-      priority: '0.8',
+      priority: '0.85',
       changefreq: 'monthly',
-      title: `${project.title} — ALEZ | Systems & AI Engineer`,
+      title: `${project.title} — ALEZ | R&D инженер`,
       description: project.summary.slice(0, 160),
       buildJsonLd: (siteUrl) => ({
         '@context': 'https://schema.org',
@@ -314,141 +280,27 @@ export const SEO_ROUTES: SeoRouteDef[] = [
             name: project.title,
             description: project.summary,
             url: `${siteUrl}projects/${project.id}/`,
-            author: {'@id': `${siteUrl}#person`},
+            author: { '@id': `${siteUrl}#person` },
           },
           buildBreadcrumb(siteUrl, [
-            {name: 'Главная', path: '/'},
-            {name: 'Проекты', path: '/projects/'},
-            {name: project.title, path: `/projects/${project.id}/`},
+            { name: 'Главная', path: '/' },
+            { name: project.title, path: `/projects/${project.id}/` },
           ]),
         ],
       }),
       buildFallbackHtml: (basePrefix) =>
         wrapFallback(
           basePrefix,
-          `<p><a href="${routeHref(basePrefix, 'projects/')}" style="color:#9e9eaa;">← К проектам</a></p>
-          <h1 style="color:#fff;">ALEZ — Systems &amp; AI Engineer</h1>
-          <h2 style="color:#fff;">Проекты</h2>
-          <article>
-            <h3 style="color:#fff;font-size:1.75rem;">${project.title}</h3>
-            <p>${project.summary}</p>
+          `<p><a href="${routeHref(basePrefix, '#projects')}" style="color:#8F8F9E;">← Все проекты</a></p>
+          <article style="margin-top:20px;">
+            <h1 style="color:#F3F3F6;font-size:2rem;">${project.title}</h1>
+            <p style="color:#8F8F9E;">${project.keyStack}</p>
+            <p style="margin-top:16px;">${project.summary}</p>
           </article>`,
+          true,
         ),
     }),
   ),
-  {
-    path: '/stack/',
-    priority: '0.7',
-    changefreq: 'monthly',
-    title: 'Технологический стек — ALEZ | Systems & AI Engineer (alezhg1)',
-    description:
-      'Стек технологий ALEZ (alezhg1): Python, C++, Rust, PyTorch, LoRA, WebGL 2.0, Three.js, React 19, Linux, Wayland, AES-256-GCM и численное моделирование.',
-    buildJsonLd: (siteUrl) => ({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'WebPage',
-          url: `${siteUrl}stack/`,
-          name: 'Технологический стек — ALEZ',
-          description:
-            'Инструменты, с которыми ALEZ выстраивает быстрые, чистые и предсказуемые интерфейсы и системы.',
-          inLanguage: ['ru', 'en'],
-        },
-        buildBreadcrumb(siteUrl, [
-          {name: 'Главная', path: '/'},
-          {name: 'Стек', path: '/stack/'},
-        ]),
-      ],
-    }),
-    buildFallbackHtml: (basePrefix) =>
-      wrapFallback(
-        basePrefix,
-        `<h1 style="color:#fff;">ALEZ — Systems &amp; AI Engineer</h1>
-          <h2 style="color:#fff;">Технологический стек</h2>
-          <p>Инструменты, с которыми я выстраиваю быстрые, чистые и предсказуемые интерфейсы и системы.</p>
-          ${STACK_GROUPS.map(
-            (g) =>
-              `<section style="margin-top:20px;">
-                <h3 style="color:#fff;">${g.title}</h3>
-                <p>${g.items}</p>
-              </section>`,
-          ).join('\n          ')}`,
-      ),
-  },
-  {
-    path: '/achievements/',
-    priority: '0.7',
-    changefreq: 'monthly',
-    title: 'Достижения — ALEZ | Systems & AI Engineer (alezhg1)',
-    description:
-      'Ключевые этапы, релизы и исследования ALEZ (alezhg1): Grail OS v1, ПСИХОЛОГ, победы в хакатонах и публикации о физике частиц в вебе.',
-    buildJsonLd: (siteUrl) => ({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'WebPage',
-          url: `${siteUrl}achievements/`,
-          name: 'Достижения — ALEZ',
-          description: 'Ключевые этапы, релизы и исследования последних лет.',
-          inLanguage: ['ru', 'en'],
-        },
-        buildBreadcrumb(siteUrl, [
-          {name: 'Главная', path: '/'},
-          {name: 'Достижения', path: '/achievements/'},
-        ]),
-      ],
-    }),
-    buildFallbackHtml: (basePrefix) =>
-      wrapFallback(
-        basePrefix,
-        `<h1 style="color:#fff;">ALEZ — Systems &amp; AI Engineer</h1>
-          <h2 style="color:#fff;">Достижения</h2>
-          <p>Ключевые этапы, релизы и исследования последних лет.</p>
-          <ul>
-            ${ACHIEVEMENTS.map(
-              (a) =>
-                `<li style="margin-top:16px;"><strong>${a.year}</strong> — <h3 style="display:inline;color:#fff;font-size:1rem;">${a.title}</h3><br/>${a.context}</li>`,
-            ).join('\n            ')}
-          </ul>`,
-      ),
-  },
-  {
-    path: '/contact/',
-    priority: '0.7',
-    changefreq: 'monthly',
-    title: 'Контакт — ALEZ | Хлистунов Артём (alezhg1)',
-    description:
-      'Контакты Хлистунова Артёма (ALEZ, alezhg1), R&D Engineer: email azimovroon@gmail.com, Telegram @newzellandtg, GitHub https://github.com/alezhg1.',
-    buildJsonLd: (siteUrl) => ({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'ContactPage',
-          url: `${siteUrl}contact/`,
-          name: 'Контакт — ALEZ',
-          mainEntity: {'@id': `${siteUrl}#person`},
-        },
-        buildBreadcrumb(siteUrl, [
-          {name: 'Главная', path: '/'},
-          {name: 'Контакт', path: '/contact/'},
-        ]),
-      ],
-    }),
-    buildFallbackHtml: (basePrefix) =>
-      wrapFallback(
-        basePrefix,
-        `<h1 style="color:#fff;">ALEZ — Systems &amp; AI Engineer</h1>
-          <h2 style="color:#fff;">Контакт</h2>
-          <p>Открыт к обсуждению любых вопросов и задач, продуктовых прототипов и готовых систем.</p>
-          <ul>
-            <li>Имя: Хлистунов Артём</li>
-            <li>Роль: R&amp;D Engineer</li>
-            <li>Email: <a href="mailto:azimovroon@gmail.com" style="color:#fff;">azimovroon@gmail.com</a></li>
-            <li>Telegram: <a href="https://t.me/newzellandtg" style="color:#fff;">@newzellandtg</a></li>
-            <li>GitHub: <a href="https://github.com/alezhg1" style="color:#fff;">https://github.com/alezhg1</a></li>
-          </ul>`,
-      ),
-  },
 ];
 
 function escapeAttr(value: string): string {
@@ -475,17 +327,14 @@ export function renderRouteHtml(
 
   let html = templateHtml;
 
-  // Rewrite relative asset links emitted by Vite (./assets/..., ./favicon...) for nested folders
   if (isRelativeBase && depth > 0) {
     html = html
       .replaceAll('href="./', `href="${basePrefix}`)
       .replaceAll('src="./', `src="${basePrefix}`);
   }
 
-  // Update <title>
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(route.title)}</title>`);
 
-  // Update meta tags & canonical
   const safeDesc = escapeAttr(route.description);
   const safeTitle = escapeAttr(route.title);
 
@@ -519,16 +368,12 @@ export function renderRouteHtml(
       `<meta name="twitter:description" content="${safeDesc}" />`,
     );
 
-  // Update JSON-LD
   const jsonLdStr = JSON.stringify(route.buildJsonLd(siteUrl), null, 2);
   html = html.replace(
     /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
     `<script type="application/ld+json">\n${jsonLdStr}\n    </script>`,
   );
 
-  // Replace static fallback content inside <div id="root">...</div>
-  // Note: Vite moves <script type="module"> into <head> during production builds,
-  // so locate the end of #root relative to </body>.
   const rootStart = html.indexOf('<div id="root">');
   const bodyEnd = html.lastIndexOf('</body>');
   if (rootStart !== -1 && bodyEnd !== -1 && bodyEnd > rootStart) {

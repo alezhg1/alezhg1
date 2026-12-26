@@ -3,157 +3,135 @@
 @theme {
   --font-display: "Unbounded", "Manrope", system-ui, sans-serif;
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-mono: "Unbounded", "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #070709;
+  --color-surface: #0f0f13;
+  --color-divider: #1d1d26;
+  --color-ink: #f3f3f6;
+  --color-muted: #8f8f9e;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    background-color: #070709;
+    color: #f3f3f6;
+  }
+
   html,
   body,
   #root {
     min-height: 100%;
     width: 100%;
-    background-color: #050507;
-    color: #ffffff;
-  }
-
-  html {
-    scrollbar-gutter: stable;
+    background-color: #070709;
+    color: #f3f3f6;
   }
 
   body {
     font-family: var(--font-sans);
     overflow-x: hidden;
   }
+
+  section[id] {
+    scroll-margin-top: 88px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
 
-/* Minimal monochrome glass button */
-.glass-btn {
+.site-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
-  font-family: var(--font-display);
+  border-radius: 10px;
+  padding: 0.6875rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #070709;
+  background-color: #f3f3f6;
+  border: 1px solid #f3f3f6;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.site-btn-primary:hover,
+.site-btn-primary:focus-visible {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  outline: none;
+}
+
+.site-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.site-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  padding: 0.6875rem 1.15rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.88);
-  background-color: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  color: #f3f3f6;
+  background-color: #0f0f13;
+  border: 1px solid #1d1d26;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
     border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
     color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.glass-btn:hover,
-.glass-btn:focus-visible {
+.site-btn-secondary:hover,
+.site-btn-secondary:focus-visible {
+  background-color: #16161d;
+  border-color: #363644;
   color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.24);
   outline: none;
 }
 
-.glass-btn:active {
-  transform: scale(0.97);
+.site-btn-secondary:active {
+  transform: scale(0.98);
 }
 
-/* Modern smoked Liquid Glass navigation rail */
-.liquid-glass-bar {
-  position: relative;
+.site-btn-compact {
   display: inline-flex;
   align-items: center;
-  border-radius: 9999px;
-  overflow: visible;
-  isolation: isolate;
-  max-width: 100%;
-  background: rgba(14, 14, 18, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 8px 28px rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(24px) saturate(1.1);
-  -webkit-backdrop-filter: blur(24px) saturate(1.1);
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 8px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #f3f3f6;
+  background-color: #0f0f13;
+  border: 1px solid #1d1d26;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.liquid-glass-droplet {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  border-radius: 9999px;
-  pointer-events: none;
-  transform-origin: center center;
-  will-change: transform, width, opacity;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+.site-btn-compact:hover,
+.site-btn-compact:focus-visible {
+  background-color: #17171f;
+  border-color: #383848;
+  color: #ffffff;
+  outline: none;
 }
-
-.liquid-glass-refract {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.055);
-  backdrop-filter: blur(6px) saturate(1.15) brightness(1.08);
-  -webkit-backdrop-filter: blur(6px) saturate(1.15) brightness(1.08);
-}
-
-/* Soft broad internal light diffusion — zero harsh oval hotspot */
-.liquid-glass-sheen {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 90% 100% at 50% 0%,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(255, 255, 255, 0.02) 48%,
-    rgba(255, 255, 255, 0) 80%
-  );
-}
-
-/* Ultra-thin directional grazing hairline rim via CSS mask (modern glass, no thick bevel) */
-.liquid-glass-rim {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.34) 0%,
-    rgba(255, 255, 255, 0.08) 28%,
-    rgba(255, 255, 255, 0.03) 56%,
-    rgba(255, 255, 255, 0.18) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-}
-
-/* Subtle architectural white blueprint grid behind the home screen */
-.blueprint-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size:
-    144px 144px,
-    144px 144px,
-    36px 36px,
-    36px 36px;
-  background-position: center center;
-  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
-}
-
-
-

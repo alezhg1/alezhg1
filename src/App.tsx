@@ -1,14 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import { IntroSandCanvas } from './components/IntroSandCanvas';
-import { LiquidGlassBar } from './components/LiquidGlassBar';
-import { PortfolioViews, type PortfolioSection } from './components/PortfolioViews';
+import { ProjectDetailPage } from './components/ProjectDetailPage';
+import { SinglePagePortfolio } from './components/SinglePagePortfolio';
 import { COPY, type Lang } from './utils/i18n';
-import { buildRoutePath, parseLocationRoute, updateDocumentSeo } from './utils/seo';
-
-type NavSection = 'home' | PortfolioSection;
+import {
+  buildHomePath,
+  buildProjectPath,
+  parseLocationRoute,
+  updateDocumentSeo,
+} from './utils/seo';
 
 const LANG_STORAGE_KEY = 'alez-lang';
+const INTRO_SESSION_KEY = 'alez-intro-seen';
 
 function computeWordmarkFontSize(): number {
   if (typeof window === 'undefined') return 92;
@@ -25,79 +30,67 @@ function getInitialLang(): Lang {
   return 'ru';
 }
 
+function hasSeenIntro(): boolean {
+  try {
+    return sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const initialRoute = useMemo(() => parseLocationRoute(), []);
-  const [introDone, setIntroDone] = useState<boolean>(() => initialRoute.section !== null);
-  const [activeSection, setActiveSection] = useState<PortfolioSection | null>(initialRoute.section);
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(initialRoute.projectId);
-  const [wordmarkSize, setWordmarkSize] = useState<number>(() => computeWordmarkFontSize());
+  const [introDone, setIntroDone] = useState<boolean>(
+    () => initialRoute.projectSlug !== null || initialRoute.anchor !== null || hasSeenIntro(),
+  );
+  const [projectSlug, setProjectSlug] = useState<string | null>(initialRoute.projectSlug);
   const [lang, setLang] = useState<Lang>(getInitialLang);
-
-  // Direct DOM ref avoids 60fps React re-renders while cross-fading pixel sand -> crisp HTML ALEZ
-  const wordmarkRef = useRef<HTMLHeadingElement | null>(null);
+  const [wordmarkSize, setWordmarkSize] = useState<number>(() => computeWordmarkFontSize());
 
   const t = COPY[lang];
 
-  const menuItems = useMemo<Array<{ id: NavSection; label: string; href: string }>>(
-    () => [
-      { id: 'home', label: t.menu.home, href: buildRoutePath(null) },
-      { id: 'projects', label: t.menu.projects, href: buildRoutePath('projects') },
-      { id: 'stack', label: t.menu.stack, href: buildRoutePath('stack') },
-      { id: 'achievements', label: t.menu.achievements, href: buildRoutePath('achievements') },
-      { id: 'contact', label: t.menu.contact, href: buildRoutePath('contact') },
-    ],
-    [t],
+  const activeProject = useMemo(
+    () => (projectSlug ? t.projects.items.find((p) => p.slug === projectSlug) ?? null : null),
+    [projectSlug, t.projects.items],
   );
 
-  const activeNavId: NavSection = activeSection ?? 'home';
-
-  const handleSelectNav = (id: NavSection) => {
-    const nextSection = id === 'home' ? null : id;
-    setActiveSection(nextSection);
-    setSelectedProjectId(null);
-    const nextPath = buildRoutePath(nextSection);
-    if (window.location.pathname !== nextPath || window.location.hash) {
-      window.history.pushState(null, '', nextPath);
-    }
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const handleSelectProject = useCallback((projectId: string | null) => {
-    setSelectedProjectId(projectId);
-    const nextPath = buildRoutePath('projects', projectId);
-    if (window.location.pathname !== nextPath || window.location.hash) {
-      window.history.pushState(null, '', nextPath);
-    }
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
-
+  // Sync browser back/forward navigation
   useEffect(() => {
-    // Normalize legacy hash URLs (e.g. /#projects -> /projects/) without breaking history
-    if (window.location.hash && initialRoute.section !== null) {
-      window.history.replaceState(null, '', buildRoutePath(initialRoute.section, initialRoute.projectId));
-    }
     const onRouteChange = () => {
       const parsed = parseLocationRoute();
-      setActiveSection(parsed.section);
-      setSelectedProjectId(parsed.projectId);
-      if (parsed.section !== null) setIntroDone(true);
+      setProjectSlug(parsed.projectSlug);
+      if (parsed.projectSlug !== null || parsed.anchor !== null) {
+        setIntroDone(true);
+      }
+      if (!parsed.projectSlug && parsed.anchor) {
+        requestAnimationFrame(() => {
+          document.getElementById(parsed.anchor!)?.scrollIntoView({ behavior: 'auto' });
+        });
+      }
     };
     window.addEventListener('popstate', onRouteChange);
-    window.addEventListener('hashchange', onRouteChange);
-    return () => {
-      window.removeEventListener('popstate', onRouteChange);
-      window.removeEventListener('hashchange', onRouteChange);
-    };
-  }, [initialRoute]);
+    return () => window.removeEventListener('popstate', onRouteChange);
+  }, []);
+
+  // Scroll to initial anchor if loaded directly on e.g. /#projects
+  useEffect(() => {
+    if (introDone && !projectSlug && initialRoute.anchor) {
+      const id = initialRoute.anchor;
+      const timer = window.setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'auto' });
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+  }, [introDone, projectSlug, initialRoute.anchor]);
 
   useEffect(() => {
-    updateDocumentSeo(lang, activeSection, selectedProjectId);
+    updateDocumentSeo(lang, projectSlug);
     try {
       localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
       // ignore storage restrictions
     }
-  }, [lang, activeSection, selectedProjectId]);
+  }, [lang, projectSlug]);
 
   useEffect(() => {
     const onResize = () => setWordmarkSize(computeWordmarkFontSize());
@@ -116,172 +109,173 @@ export default function App() {
     }
   }, [introDone]);
 
-  const handleWordmarkOpacity = useCallback((opacity: number) => {
-    if (wordmarkRef.current) {
-      wordmarkRef.current.style.opacity = opacity.toFixed(3);
-    }
-  }, []);
-
   const handleIntroComplete = useCallback(() => {
-    if (wordmarkRef.current) {
-      wordmarkRef.current.style.opacity = '1';
+    try {
+      sessionStorage.setItem(INTRO_SESSION_KEY, '1');
+    } catch {
+      // ignore storage restrictions
     }
     setIntroDone(true);
   }, []);
 
-  const toggleLang = () => {
-    setLang((prev) => (prev === 'ru' ? 'en' : 'ru'));
+  const handleOpenProject = useCallback((slug: string) => {
+    setProjectSlug(slug);
+    const nextPath = buildProjectPath(slug);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleBackToPortfolio = useCallback((anchor?: string) => {
+    setProjectSlug(null);
+    const nextPath = buildHomePath(anchor);
+    if (`${window.location.pathname}${window.location.hash}` !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
+    if (anchor && anchor !== 'home') {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, anchor: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    if (projectSlug) {
+      handleBackToPortfolio(anchor);
+      return;
+    }
+    const target = document.getElementById(anchor);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+      window.history.replaceState(null, '', buildHomePath(anchor));
+    }
   };
 
-  return (
-    <div className="relative min-h-screen w-full bg-[#050507] text-white">
-      {/* Unified full-screen pixel-sand morphing canvas (paused/unmounted on 3D WebGL stack page) */}
-      {activeSection !== 'stack' && (
-        <IntroSandCanvas
-          onComplete={handleIntroComplete}
-          onWordmarkOpacity={handleWordmarkOpacity}
-          initialCompleted={introDone}
-          wordmarkFontSize={wordmarkSize}
-        />
-      )}
+  const navLinks = [
+    { id: 'projects', label: t.menu.projects },
+    { id: 'achievements', label: t.menu.achievements },
+    { id: 'stack', label: t.menu.stack },
+    { id: 'contact', label: t.menu.contact },
+  ];
 
-      {/* Persistent full-width top menu sliding down smoothly once the intro settles */}
+  return (
+    <div className="relative min-h-screen w-full bg-[#070709] text-[#F3F3F6]">
+      {/* Intro particle animation overlay (Black Hole -> Grail OS Shield -> Neurograph -> ALEZ) */}
       <AnimatePresence>
-        {introDone && (
-          <motion.header
-            key="top-bar"
-            initial={initialRoute.section !== null ? false : { opacity: 0, y: -24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 top-0 z-40 w-full px-5 pt-5 md:px-10 lg:px-14"
+        {!introDone && (
+          <motion.div
+            key="intro-overlay"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-50 bg-[#070709]"
           >
-            <div className="grid w-full grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
-              {/* Zone 1: Brand wordmark (left column) */}
-              <div className="flex items-center justify-start">
+            <IntroSandCanvas
+              onComplete={handleIntroComplete}
+              initialCompleted={false}
+              wordmarkFontSize={wordmarkSize}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Sticky 3-zone dark minimalist header */}
+      {introDone && (
+        <header className="sticky top-0 z-40 w-full border-b border-[#1D1D26] bg-[#070709]/88 backdrop-blur-md">
+          <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+            <a
+              href={buildHomePath('home')}
+              onClick={(e) => handleAnchorClick(e, 'home')}
+              className="font-display text-sm font-extrabold tracking-[0.18em] text-[#F3F3F6] whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
+            >
+              ALEZ
+            </a>
+
+            {activeProject ? (
+              <div className="flex items-center gap-5 shrink-0">
                 <a
-                  href={buildRoutePath(null)}
+                  href={buildHomePath('projects')}
                   onClick={(e) => {
                     if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
                       e.preventDefault();
-                      handleSelectNav('home');
+                      handleBackToPortfolio('projects');
                     }
                   }}
-                  className={`font-display text-sm font-extrabold tracking-[0.18em] text-white whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-300 ${
-                    activeSection === null
-                      ? 'opacity-70 hover:opacity-100'
-                      : 'opacity-100 hover:opacity-80'
-                  }`}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 transition-colors hover:text-[#F3F3F6]"
                 >
-                  ALEZ
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  {t.menu.backToPortfolio}
                 </a>
-              </div>
-
-              {/* Zone 2: Unified Liquid Glass navigation bar locked to exact 50% center (desktop) */}
-              <div className="hidden md:flex items-center justify-center">
-                <LiquidGlassBar
-                  items={menuItems}
-                  activeId={activeNavId}
-                  onSelect={handleSelectNav}
-                  ariaLabel={t.navAria}
-                />
-              </div>
-
-              {/* Zone 3: Language toggle (right column) */}
-              <div className="flex items-center justify-end">
                 <button
                   type="button"
-                  onClick={toggleLang}
+                  onClick={() => setLang((prev) => (prev === 'ru' ? 'en' : 'ru'))}
                   aria-label={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}
-                  className="glass-btn h-8 px-3 font-display text-[10px] font-medium tracking-[0.14em] whitespace-nowrap shrink-0"
+                  className="font-mono text-[11px] font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 transition-colors hover:text-[#F3F3F6] cursor-pointer"
                 >
-                  <span className={lang === 'ru' ? 'text-white' : 'text-white/40'}>RU</span>
-                  <span className="text-white/25">/</span>
-                  <span className={lang === 'en' ? 'text-white' : 'text-white/40'}>EN</span>
+                  <span className={lang === 'ru' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>RU</span>
+                  <span className="mx-1 text-[#3A3A4A]">/</span>
+                  <span className={lang === 'en' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>EN</span>
                 </button>
               </div>
-            </div>
-
-            {/* Mobile unified navigation row */}
-            <div className="mt-2.5 flex w-full justify-start overflow-x-auto py-1.5 sm:justify-center md:hidden">
-              <LiquidGlassBar
-                items={menuItems}
-                activeId={activeNavId}
-                onSelect={handleSelectNav}
-                ariaLabel={t.navAria}
-              />
-            </div>
-          </motion.header>
-        )}
-      </AnimatePresence>
-
-      {/* Main content transitions smoothly between centered ALEZ hub and full-width pages */}
-      <AnimatePresence mode="wait">
-        {activeSection === null ? (
-          <motion.main
-            key="hub"
-            initial={false}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -12, transition: { duration: 0.26, ease: [0.16, 1, 0.3, 1] } }}
-            className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center px-6"
-          >
-            {/* Subtle architectural white blueprint grid appearing smoothly after intro */}
-            <AnimatePresence>
-              {introDone && (
-                <motion.div
-                  key="hub-blueprint-grid"
-                  aria-hidden="true"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                  className="blueprint-grid pointer-events-none fixed inset-0 z-0"
-                />
-              )}
-            </AnimatePresence>
-
-            {/* Wordmark stays mathematically centered at 50% height for exact pixel-sand alignment */}
-            <h1
-              ref={wordmarkRef}
-              style={{
-                fontSize: `${wordmarkSize}px`,
-                lineHeight: 1,
-                letterSpacing: '0.18em',
-                paddingLeft: '0.18em', // Balances trailing letter-spacing to align with canvas text
-                opacity: introDone ? 1 : 0,
-              }}
-              className="relative z-10 select-none font-display font-extrabold text-white transition-transform duration-500"
-            >
-              ALEZ
-              <span className="sr-only"> — Systems &amp; AI Engineer (alezhg1)</span>
-            </h1>
-
-            {/* Bio statement positioned smoothly below ALEZ without shifting the wordmark center */}
-            <AnimatePresence mode="wait">
-              {introDone && (
-                <motion.p
-                  key={`hub-bio-${lang}`}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ top: `calc(50% + ${Math.round(wordmarkSize * 0.5 + 28)}px)` }}
-                  className="absolute left-1/2 z-10 w-full max-w-2xl -translate-x-1/2 px-6 text-center text-[13px] leading-relaxed text-[#9e9eaa] sm:text-[14.5px]"
+            ) : (
+              <div className="flex items-center gap-5 sm:gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <nav
+                  aria-label={t.navAria}
+                  className="flex items-center gap-4 sm:gap-7"
                 >
-                  {t.hubBio}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.main>
-        ) : (
-          <PortfolioViews
-            section={activeSection}
-            lang={lang}
-            selectedProjectId={selectedProjectId}
-            onSelectProject={handleSelectProject}
-          />
-        )}
-      </AnimatePresence>
+                  {navLinks.map((link) => (
+                    <a
+                      key={link.id}
+                      href={`#${link.id}`}
+                      onClick={(e) => handleAnchorClick(e, link.id)}
+                      className="text-xs sm:text-[13.5px] font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#F3F3F6]"
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </nav>
+                <button
+                  type="button"
+                  onClick={() => setLang((prev) => (prev === 'ru' ? 'en' : 'ru'))}
+                  aria-label={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}
+                  className="hidden sm:inline-flex items-center font-mono text-[11px] font-medium text-[#8F8F9E] whitespace-nowrap shrink-0 border-l border-[#1D1D26] pl-5 transition-colors hover:text-[#F3F3F6] cursor-pointer"
+                >
+                  <span className={lang === 'ru' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>RU</span>
+                  <span className="mx-1 text-[#3A3A4A]">/</span>
+                  <span className={lang === 'en' ? 'text-[#F3F3F6]' : 'text-[#8F8F9E]'}>EN</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </header>
+      )}
+
+      {/* Main Content: Single-Page Portfolio OR Dedicated Project Detail Page */}
+      {introDone && (
+        <AnimatePresence mode="wait">
+          {activeProject ? (
+            <ProjectDetailPage
+              key={activeProject.slug}
+              project={activeProject}
+              lang={lang}
+              onBack={() => handleBackToPortfolio('projects')}
+            />
+          ) : (
+            <SinglePagePortfolio
+              key="home-portfolio"
+              lang={lang}
+              onOpenProject={handleOpenProject}
+            />
+          )}
+        </AnimatePresence>
+      )}
     </div>
   );
 }

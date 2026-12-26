@@ -239,7 +239,7 @@ export function IntroSandCanvas({
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      ctx.fillStyle = '#050507';
+      ctx.fillStyle = '#070709';
       ctx.fillRect(0, 0, width, height);
 
       if (skipTriggeredRef.current && mode !== 'ambient') {
@@ -651,9 +651,9 @@ export function IntroSandCanvas({
         <button
           type="button"
           onClick={handleSkip}
-          className="fixed bottom-4 right-4 z-50 px-3 py-2 font-display text-[10px] font-medium tracking-[0.2em] text-white/90 opacity-35 whitespace-nowrap transition-opacity duration-200 hover:opacity-90 focus-visible:opacity-100 focus-visible:outline-none cursor-pointer"
+          className="fixed bottom-5 right-5 z-50 rounded-lg border border-[#1D1D26] bg-[#0F0F13]/85 px-3.5 py-2 text-xs font-medium tracking-[0.06em] text-[#F3F3F6]/75 whitespace-nowrap transition-colors duration-200 hover:border-[#3A3A4A] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F3F3F6]/40 cursor-pointer"
         >
-          SKIP ANIM
+          Skip
         </button>
       )}
     </>
