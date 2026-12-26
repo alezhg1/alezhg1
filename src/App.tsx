@@ -189,7 +189,7 @@ export default function App() {
       {/* Sticky 3-zone dark minimalist header */}
       {introDone && (
         <header className="sticky top-0 z-40 w-full border-b border-[#1D1D26] bg-[#070709]/88 backdrop-blur-md">
-          <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+          <div className="flex h-16 w-full items-center justify-between gap-6 px-5 sm:px-8 lg:px-12 xl:px-16">
             <a
               href={buildHomePath('home')}
               onClick={(e) => handleAnchorClick(e, 'home')}

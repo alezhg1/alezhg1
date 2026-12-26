@@ -52,6 +52,7 @@ function ProjectCard({
             alt={`${project.title} — ${previewAlt}`}
             referrerPolicy="no-referrer"
             loading="lazy"
+            decoding="async"
             onError={() => setImgFailed(true)}
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
@@ -164,12 +165,9 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
         id="projects"
         className="mx-auto w-full max-w-6xl border-t border-[#1D1D26] px-5 py-20 sm:px-8 sm:py-24"
       >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
-            {t.projects.title}
-          </h2>
-          <p className="text-sm text-[#8F8F9E]">{t.projects.subtitle}</p>
-        </div>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-[#F3F3F6] sm:text-3xl">
+          {t.projects.title}
+        </h2>
 
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-6">
           {t.projects.items.map((project, idx) => (
