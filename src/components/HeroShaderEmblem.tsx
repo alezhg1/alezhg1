@@ -15,7 +15,8 @@ precision highp float;
 
 uniform vec2 uRes;
 uniform float uTime;
-uniform vec2 uAngles;      // x: yaw/spin tilt, y: inclination
+uniform float uRoll;       // Natural 1:1 disk roll angle (radians)
+uniform float uTilt;       // Camera pitch: 0.12 (edge-on) .. 0.85 (top-down)
 uniform float uAberration;
 
 in vec2 vUv;
@@ -51,10 +52,8 @@ float fbm(vec2 p) {
   return sum;
 }
 
-// Returns vec2(luminance, coreShadowAlpha) with STRICT zero background outside the black hole
-vec2 sampleBlackHole(vec2 p, float t, vec2 angles) {
-  // Interactive roll & pitch around origin
-  float roll = -0.2 + angles.x * 0.45;
+// Returns vec2(luminance, coreShadowAlpha) with pure transparent background outside the black hole
+vec2 sampleBlackHole(vec2 p, float t, float roll, float tilt) {
   float ca = cos(roll);
   float sa = sin(roll);
   vec2 r = mat2(ca, -sa, sa, ca) * p;
@@ -62,21 +61,19 @@ vec2 sampleBlackHole(vec2 p, float t, vec2 angles) {
   float d = length(p);
   float ehR = 0.275;
 
-  // Crisp event-horizon silhouette mask
   float outsideCore = smoothstep(ehR - 0.008, ehR + 0.014, d);
   float insideCore = 1.0 - outsideCore;
 
-  // Relativistic Doppler beaming shifts with horizontal drag
-  float photonAng = atan(r.y, r.x);
-  float beam = 0.72 + 0.42 * cos(photonAng + 2.55 - angles.x * 0.9);
+  // Consistent relativistic Doppler beaming anchored to the accretion disk's local left edge
+  float localAng = atan(r.y, r.x);
+  float beam = 0.72 + 0.4 * cos(localAng + 3.0);
 
   // Razor-sharp photon ring right outside the shadow
   float photonRing = exp(-abs(d - (ehR + 0.012)) * 84.0) * 1.25 * beam;
   float innerRim = exp(-max(0.0, d - ehR) * 11.5) * 0.34 * outsideCore;
 
-  // Inclined relativistic accretion disk (y-drag tilts smoothly between near edge-on and top-down)
-  float tilt = clamp(0.24 + angles.y * 0.36, 0.12, 0.68);
-  vec2 diskCoord = vec2(r.x, r.y / tilt);
+  // Accretion disk smoothly pitching between edge-on and top-down
+  vec2 diskCoord = vec2(r.x, r.y / max(0.12, tilt));
   float dDisk = length(diskCoord);
   float ang = atan(diskCoord.y, diskCoord.x);
 
@@ -84,21 +81,21 @@ vec2 sampleBlackHole(vec2 p, float t, vec2 angles) {
   float rings = 0.52 + 0.48 * sin(dDisk * 36.0 - t * 1.55 + swirl * 3.8);
   float diskBand = smoothstep(ehR + 0.015, ehR + 0.14, dDisk) * (1.0 - smoothstep(0.56, 0.92, dDisk));
 
-  // Front half crosses cleanly over the dark event horizon; back half is occulted behind it
+  // Front half crosses over the dark event horizon; back half is occulted behind it
   float frontHalf = smoothstep(-0.08, 0.14, r.y / max(0.001, d));
-  float diskBeam = 0.58 + 0.62 * (-diskCoord.x / max(0.06, dDisk));
+  float diskBeam = 0.6 + 0.56 * (-diskCoord.x / max(0.06, dDisk));
   float disk = diskBand * (0.28 + 0.92 * swirl * rings) * diskBeam * mix(outsideCore, 1.0, frontHalf);
 
-  // Gravitationally lensed upper & lower Einstein halo arcs (soften smoothly when viewing top-down)
-  float lensFactor = smoothstep(0.68, 0.18, tilt);
+  // Gravitationally lensed upper & lower Einstein halo arcs fade cleanly as you pitch top-down
+  float lensFactor = smoothstep(0.76, 0.2, tilt);
   vec2 lensCoord = vec2(r.x * 0.98, r.y * 1.04 - 0.015);
   float dLens = length(lensCoord);
   float arcMask = smoothstep(-0.04, 0.22, abs(r.y)) * lensFactor;
   float lensBand = exp(-abs(dLens - (ehR + 0.105)) * 24.0) * arcMask;
-  float lensSwirl = fbm(vec2(dLens * 8.5, photonAng * 2.5 - t * 0.32));
+  float lensSwirl = fbm(vec2(dLens * 8.5, localAng * 2.5 - t * 0.32));
   float lensedHalo = lensBand * (0.3 + 0.6 * lensSwirl) * beam * outsideCore;
 
-  // Radial fade strictly keeps outer pixels at exact 0.0 (no rectangular edge clipping)
+  // Radial fade strictly keeps outer pixels at exact 0.0
   float outerFade = 1.0 - smoothstep(0.76, 0.98, length(p));
   float lum = (photonRing + innerRim + disk * 0.86 + lensedHalo * 0.64) * outerFade;
   return vec2(lum, insideCore * (1.0 - smoothstep(0.0, 0.5, frontHalf * diskBand)));
@@ -109,26 +106,29 @@ void main() {
   vec2 p = (vUv * 2.0 - 1.0) * aspect * 1.04;
 
   vec2 dir = length(p) > 0.001 ? normalize(p) : vec2(1.0, 0.0);
-  vec2 caOffset = (dir * 0.0032 + uAngles * 0.0045) * clamp(uAberration, 0.0, 1.4);
+  vec2 caOffset = dir * 0.003 * clamp(uAberration, 0.0, 1.0);
 
-  vec2 sR = sampleBlackHole(p + caOffset, uTime, uAngles);
-  vec2 sG = sampleBlackHole(p, uTime, uAngles);
-  vec2 sB = sampleBlackHole(p - caOffset, uTime, uAngles);
+  vec2 sR = sampleBlackHole(p + caOffset, uTime, uRoll, uTilt);
+  vec2 sG = sampleBlackHole(p, uTime, uRoll, uTilt);
+  vec2 sB = sampleBlackHole(p - caOffset, uTime, uRoll, uTilt);
 
   vec3 light = vec3(sR.x, sG.x, sB.x);
-  // Filmic highlight compression
   light = light / (1.0 + light * 0.48);
 
-  // Strictly transparent background (zero base tint, zero grain, zero rectangular frame)
   float lightAlpha = clamp(max(light.r, max(light.g, light.b)) * 1.25, 0.0, 1.0);
-  // Clean matte alpha drops tiny floating noise floor straight to 0
   lightAlpha = smoothstep(0.015, 0.96, lightAlpha);
   float finalAlpha = max(lightAlpha, sG.y);
 
-  // Premultiplied alpha output: dark shadow core stays pure black, background stays 100% transparent
   fragColor = vec4(light * lightAlpha, finalAlpha);
 }
 `;
+
+const DEFAULT_ROLL = -0.2;
+const DEFAULT_TILT = 0.25;
+const MIN_ROLL = -0.9;
+const MAX_ROLL = 0.9;
+const MIN_TILT = 0.12;
+const MAX_TILT = 0.8;
 
 export function HeroShaderEmblem() {
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -204,86 +204,90 @@ export function HeroShaderEmblem() {
 
     const uRes = gl.getUniformLocation(program, 'uRes');
     const uTime = gl.getUniformLocation(program, 'uTime');
-    const uAngles = gl.getUniformLocation(program, 'uAngles');
+    const uRoll = gl.getUniformLocation(program, 'uRoll');
+    const uTilt = gl.getUniformLocation(program, 'uTilt');
     const uAberration = gl.getUniformLocation(program, 'uAberration');
 
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-    // Interactive orbit/tilt state: drag with inertia + gentle hover parallax + double-click reset
+    // Predictable, direct 1:1 drag state strictly scoped to the emblem while #home is visible
     const state = {
-      targetX: 0,
-      targetY: 0,
-      x: 0,
-      y: 0,
-      vx: 0,
-      vy: 0,
-      hoverX: 0,
-      hoverY: 0,
+      targetRoll: DEFAULT_ROLL,
+      targetTilt: DEFAULT_TILT,
+      roll: DEFAULT_ROLL,
+      tilt: DEFAULT_TILT,
       dragging: false,
       lastPx: 0,
       lastPy: 0,
-      aberration: 0.2,
+      aberration: 0.14,
+    };
+
+    let inView = true;
+    let tabVisible = !document.hidden;
+    let rafId = 0;
+    let disposed = false;
+    let prev = performance.now();
+    let elapsed = 0;
+
+    const isActive = () => !disposed && inView && tabVisible;
+
+    const endDrag = (pointerId?: number) => {
+      if (!state.dragging) return;
+      state.dragging = false;
+      if (pointerId !== undefined) {
+        try {
+          wrap.releasePointerCapture(pointerId);
+        } catch {
+          // ignore if capture already released
+        }
+      }
+      wrap.style.cursor = 'grab';
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      if (!isActive() || e.button !== 0) return;
       state.dragging = true;
       state.lastPx = e.clientX;
       state.lastPy = e.clientY;
-      state.vx = 0;
-      state.vy = 0;
-      wrap.setPointerCapture?.(e.pointerId);
+      try {
+        wrap.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
       wrap.style.cursor = 'grabbing';
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      const rect = wrap.getBoundingClientRect();
-      if (state.dragging) {
-        const dx = (e.clientX - state.lastPx) / Math.max(120, rect.width * 0.55);
-        const dy = (e.clientY - state.lastPy) / Math.max(120, rect.height * 0.55);
-        state.lastPx = e.clientX;
-        state.lastPy = e.clientY;
-        state.targetX = Math.max(-1.6, Math.min(1.6, state.targetX + dx * 1.4));
-        state.targetY = Math.max(-0.45, Math.min(1.15, state.targetY + dy * 1.25));
-        state.vx = dx * 9;
-        state.vy = dy * 8;
-        return;
-      }
+      if (!isActive() || !state.dragging) return;
+      const dx = e.clientX - state.lastPx;
+      const dy = e.clientY - state.lastPy;
+      state.lastPx = e.clientX;
+      state.lastPy = e.clientY;
 
-      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
-      state.hoverX = Math.max(-1, Math.min(1, nx)) * 0.28;
-      state.hoverY = Math.max(-1, Math.min(1, ny)) * 0.16;
+      // Natural 1:1 feel: horizontal drag tilts disk roll, vertical drag pitches inclination
+      const nextRoll = state.targetRoll + dx * 0.0045;
+      const nextTilt = state.targetTilt + dy * 0.0028;
+      state.targetRoll = Math.max(MIN_ROLL, Math.min(MAX_ROLL, nextRoll));
+      state.targetTilt = Math.max(MIN_TILT, Math.min(MAX_TILT, nextTilt));
     };
 
-    const onPointerUp = (e: PointerEvent) => {
-      if (!state.dragging) return;
-      state.dragging = false;
-      wrap.releasePointerCapture?.(e.pointerId);
-      wrap.style.cursor = 'grab';
-    };
-
-    const onPointerLeaveWindow = () => {
-      state.hoverX = 0;
-      state.hoverY = 0;
-    };
+    const onPointerUp = (e: PointerEvent) => endDrag(e.pointerId);
 
     const onDoubleClick = () => {
-      state.targetX = 0;
-      state.targetY = 0;
-      state.vx = 0;
-      state.vy = 0;
+      if (!isActive()) return;
+      state.targetRoll = DEFAULT_ROLL;
+      state.targetTilt = DEFAULT_TILT;
     };
 
+    // Listeners attached strictly to the black hole element (zero global window pointer listeners)
     wrap.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerUp, { passive: true });
-    document.addEventListener('pointerleave', onPointerLeaveWindow, { passive: true });
+    wrap.addEventListener('pointermove', onPointerMove);
+    wrap.addEventListener('pointerup', onPointerUp);
+    wrap.addEventListener('pointercancel', onPointerUp);
     wrap.addEventListener('dblclick', onDoubleClick);
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
-      // Capped at 1.5x DPR for razor-sharp rendering at much lower GPU cost
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(rect.width * dpr));
       const h = Math.max(1, Math.round(rect.height * dpr));
@@ -298,16 +302,8 @@ export function HeroShaderEmblem() {
     ro.observe(wrap);
     resize();
 
-    // Pause animation loop automatically when off-screen or tab is hidden
-    let inView = true;
-    let tabVisible = !document.hidden;
-    let rafId = 0;
-    let disposed = false;
-    let prev = performance.now();
-    let elapsed = 0;
-
     const startLoop = () => {
-      if (disposed || rafId !== 0 || !inView || !tabVisible) return;
+      if (!isActive() || rafId !== 0) return;
       prev = performance.now();
       rafId = requestAnimationFrame(frame);
     };
@@ -317,15 +313,17 @@ export function HeroShaderEmblem() {
         cancelAnimationFrame(rafId);
         rafId = 0;
       }
+      endDrag();
     };
 
+    // Strictly runs ONLY while #home hero section is visible on screen
     const io = new IntersectionObserver(
       (entries) => {
-        inView = entries[0]?.isIntersecting ?? true;
+        inView = entries[0]?.isIntersecting ?? false;
         if (inView) startLoop();
         else stopLoop();
       },
-      { threshold: 0.01 },
+      { threshold: 0.1 },
     );
     io.observe(wrap);
 
@@ -338,30 +336,21 @@ export function HeroShaderEmblem() {
 
     const frame = (now: number) => {
       rafId = 0;
-      if (disposed || !inView || !tabVisible) return;
+      if (!isActive()) return;
 
       const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
       prev = now;
       if (!prefersReduced) elapsed += dt;
 
-      // Apply smooth post-drag momentum & damping
-      if (!state.dragging) {
-        state.targetX = Math.max(-1.6, Math.min(1.6, state.targetX + state.vx * dt));
-        state.targetY = Math.max(-0.45, Math.min(1.15, state.targetY + state.vy * dt));
-        const dragDamp = Math.exp(-5.2 * dt);
-        state.vx *= dragDamp;
-        state.vy *= dragDamp;
-      }
+      const prevRoll = state.roll;
+      const prevTilt = state.tilt;
+      const smooth = 1 - Math.exp(-12 * dt);
+      state.roll += (state.targetRoll - state.roll) * smooth;
+      state.tilt += (state.targetTilt - state.tilt) * smooth;
 
-      const prevX = state.x;
-      const prevY = state.y;
-      const follow = 1 - Math.exp(-8.5 * dt);
-      state.x += (state.targetX + state.hoverX - state.x) * follow;
-      state.y += (state.targetY + state.hoverY - state.y) * follow;
-
-      const speed = Math.hypot(state.x - prevX, state.y - prevY) / Math.max(dt, 0.008);
-      const targetAberr = Math.min(1.35, 0.18 + Math.hypot(state.x, state.y) * 0.25 + speed * 0.55);
-      state.aberration += (targetAberr - state.aberration) * (1 - Math.exp(-8 * dt));
+      const motion = Math.hypot(state.roll - prevRoll, state.tilt - prevTilt) / Math.max(dt, 0.008);
+      const targetAberr = Math.min(0.95, 0.12 + motion * 0.45);
+      state.aberration += (targetAberr - state.aberration) * (1 - Math.exp(-9 * dt));
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -369,7 +358,8 @@ export function HeroShaderEmblem() {
       gl.bindVertexArray(vao);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, elapsed);
-      gl.uniform2f(uAngles, state.x, state.y);
+      gl.uniform1f(uRoll, state.roll);
+      gl.uniform1f(uTilt, state.tilt);
       gl.uniform1f(uAberration, state.aberration);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -385,10 +375,9 @@ export function HeroShaderEmblem() {
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       wrap.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-      document.removeEventListener('pointerleave', onPointerLeaveWindow);
+      wrap.removeEventListener('pointermove', onPointerMove);
+      wrap.removeEventListener('pointerup', onPointerUp);
+      wrap.removeEventListener('pointercancel', onPointerUp);
       wrap.removeEventListener('dblclick', onDoubleClick);
       gl.deleteBuffer(vbo);
       gl.deleteVertexArray(vao);
