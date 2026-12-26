@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { IntroSandCanvas } from './components/IntroSandCanvas';
@@ -14,7 +14,6 @@ import {
 } from './utils/seo';
 
 const LANG_STORAGE_KEY = 'alez-lang';
-const INTRO_SESSION_KEY = 'alez-intro-seen';
 
 function computeWordmarkFontSize(): number {
   if (typeof window === 'undefined') return 92;
@@ -31,23 +30,17 @@ function getInitialLang(): Lang {
   return 'ru';
 }
 
-function hasSeenIntro(): boolean {
-  try {
-    return sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
 export default function App() {
   const initialRoute = useMemo(() => parseLocationRoute(), []);
   const [introDone, setIntroDone] = useState<boolean>(
-    () => initialRoute.projectSlug !== null || initialRoute.anchor !== null || hasSeenIntro(),
+    () => initialRoute.projectSlug !== null || initialRoute.anchor !== null,
   );
   const [projectSlug, setProjectSlug] = useState<string | null>(initialRoute.projectSlug);
   const [lang, setLang] = useState<Lang>(getInitialLang);
   const [wordmarkSize, setWordmarkSize] = useState<number>(() => computeWordmarkFontSize());
   const [activeSection, setActiveSection] = useState<'projects' | 'achievements' | 'stack' | 'contact' | null>(null);
+  const wordmarkRef = useRef<HTMLSpanElement | null>(null);
+  const introExitTimerRef = useRef<number | null>(null);
 
   const t = COPY[lang];
 
@@ -111,13 +104,34 @@ export default function App() {
     }
   }, [introDone]);
 
-  const handleIntroComplete = useCallback(() => {
-    try {
-      sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-    } catch {
-      // ignore storage restrictions
+  useEffect(() => {
+    return () => {
+      if (introExitTimerRef.current !== null) {
+        window.clearTimeout(introExitTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleWordmarkOpacity = useCallback((opacity: number) => {
+    if (wordmarkRef.current) {
+      wordmarkRef.current.style.opacity = String(opacity);
     }
-    setIntroDone(true);
+  }, []);
+
+  const handleIntroComplete = useCallback((skipped?: boolean) => {
+    if (introExitTimerRef.current !== null) {
+      window.clearTimeout(introExitTimerRef.current);
+      introExitTimerRef.current = null;
+    }
+    if (skipped) {
+      if (wordmarkRef.current) wordmarkRef.current.style.opacity = '0';
+      setIntroDone(true);
+      return;
+    }
+    introExitTimerRef.current = window.setTimeout(() => {
+      introExitTimerRef.current = null;
+      setIntroDone(true);
+    }, 450);
   }, []);
 
   const handleOpenProject = useCallback((slug: string) => {
@@ -235,9 +249,17 @@ export default function App() {
           >
             <IntroSandCanvas
               onComplete={handleIntroComplete}
+              onWordmarkOpacity={handleWordmarkOpacity}
               initialCompleted={false}
               wordmarkFontSize={wordmarkSize}
             />
+            <span
+              ref={wordmarkRef}
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 z-10 flex select-none items-center justify-center pl-[0.18em] font-display text-[clamp(40px,8.4vw,116px)] font-extrabold leading-none tracking-[0.18em] text-[#F3F3F6] opacity-0"
+            >
+              ALEZ
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

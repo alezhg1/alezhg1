@@ -13,7 +13,7 @@ import {
 
 export interface IntroSandCanvasProps {
   /** Fired once the sand assembly locks onto "ALEZ" (~9.3s) or when skipped. */
-  onComplete: () => void;
+  onComplete: (skipped?: boolean) => void;
   /** Optional callback to sync the crisp HTML "ALEZ" overlay opacity (0..1). */
   onWordmarkOpacity?: (opacity: number) => void;
   /** When true, immediately rests in subtle ambient pixel-dust mode without replaying. */
@@ -199,11 +199,11 @@ export function IntroSandCanvas({
     const finishImmediately = () => {
       mode = 'ambient';
       elapsed = T_ALEZ_END;
-      emitOverlayOpacity(1);
+      emitOverlayOpacity(0);
       setShowSkip(false);
       if (!completionFired) {
         completionFired = true;
-        onCompleteRef.current();
+        onCompleteRef.current(true);
       }
     };
     (canvas as HTMLCanvasElement & { __skipIntro?: () => void }).__skipIntro = finishImmediately;
@@ -329,7 +329,7 @@ export function IntroSandCanvas({
       if (elapsed >= T_ALEZ_END && !completionFired) {
         completionFired = true;
         setShowSkip(false);
-        onCompleteRef.current();
+        onCompleteRef.current(false);
       }
       if (elapsed >= T_ALEZ_END + 0.35) {
         mode = 'ambient';
