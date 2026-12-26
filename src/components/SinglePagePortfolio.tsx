@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Copy, Download } from 'lucide-react';
 import { COPY, type Lang, type ProjectTranslation } from '../utils/i18n';
-import { buildProjectPath } from '../utils/seo';
+import { buildProjectPath, getAppBasePath } from '../utils/seo';
 import { HeroShaderEmblem } from './HeroShaderEmblem';
 import { getProjectPreviewUrl, isVideoAsset, ProjectFallbackVisual } from './ProjectDetailPage';
 
@@ -339,6 +339,27 @@ export function SinglePagePortfolio({ lang, onOpenProject }: SinglePagePortfolio
                   </>
                 )}
               </button>
+            </div>
+
+            {/* Row 6: CV (PDF) */}
+            <div className="grid grid-cols-1 gap-2.5 py-4 sm:grid-cols-[150px_1fr_auto] sm:items-center sm:gap-6 sm:py-5">
+              <span className="text-xs text-[#8F8F9E] sm:text-sm">CV</span>
+              <a
+                href={`${getAppBasePath()}CV_ALEZ.pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-fit font-mono text-[13px] font-medium text-[#F3F3F6] transition-colors hover:text-white hover:underline hover:underline-offset-4 sm:text-sm"
+              >
+                CV_ALEZ.pdf
+              </a>
+              <a
+                href={`${getAppBasePath()}CV_ALEZ.pdf`}
+                download="CV_ALEZ.pdf"
+                className="site-btn-compact w-fit"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t.contact.downloadCv}
+              </a>
             </div>
           </div>
         </div>

@@ -85,6 +85,7 @@ export interface SiteCopy {
     open: string;
     copy: string;
     copied: string;
+    downloadCv: string;
   };
   footer: {
     copyright: string;
@@ -416,6 +417,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       open: 'Открыть',
       copy: 'Копировать',
       copied: 'Скопировано',
+      downloadCv: 'Скачать CV (PDF)',
     },
     footer: {
       copyright: '© 2026 ALEZ',
@@ -744,6 +746,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       open: 'Open',
       copy: 'Copy',
       copied: 'Copied',
+      downloadCv: 'Download CV (PDF)',
     },
     footer: {
       copyright: '© 2026 ALEZ',
