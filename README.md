@@ -8,3 +8,5 @@ Systems programming, cybersecurity, computational physics, and applied AI.
 ---
 
 **Core Focus:** `Linux Kernel` · `Rust` · `C/C++` · `Python` · `TypeScript` · `GLSL` · `Cryptography` · `Applied ML / LLM`
+
+[![Anurag's GitHub stats](https://github-stats-extended.vercel.app/api?username=alezhg1)](https://github.com/stats-organization/github-stats-extended)
