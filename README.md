@@ -2,7 +2,7 @@
 
 Systems programming, cybersecurity, computational physics, and applied AI.
 
-* **Full Portfolio, Projects & Tech Stack:** **[[alezhg1.github.io/alezhg1](https://alezhg1.github.io/alezhg1/)]**
+* **Full Portfolio, Projects & Tech Stack:** **[alezhg1.github.io/alezhg1](https://alezhg1.github.io/alezhg1/)**
 * **Telegram:** [@newzellandtg](https://t.me/newzellandtg)
 
 ---
